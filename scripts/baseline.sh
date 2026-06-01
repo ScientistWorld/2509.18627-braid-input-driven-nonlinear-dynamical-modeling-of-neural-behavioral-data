@@ -25,6 +25,7 @@ case "$name" in
     python -m method.train --variant dpad --simulation trig_behavior --output-dir checkpoints/braid_synthetic --seed 0 --state-dim 1 --horizons 1,2,3,4,5 --epochs "$epochs"
     python -m method.train --variant linear_braid --simulation trig_behavior --output-dir checkpoints/braid_synthetic --seed 0 --state-dim 1 --horizons 1,2,3,4,5 --epochs "$epochs"
     python -m method.train --variant dpad --simulation spiral --output-dir checkpoints/braid_synthetic --seed 0 --state-dim 2 --horizons 1,2,3,4,5 --epochs "$epochs"
+    python -m method.train --variant dpad --simulation trig_input --output-dir checkpoints/braid_synthetic --seed 0 --state-dim 1 --horizons 1,2,3,4,5 --epochs "$epochs"
     ;;
   linear_braid|dpad)
     python -m method.train --variant "$name" --simulation trig_behavior --output-dir checkpoints/braid_synthetic --seed 0 --state-dim 1 --horizons 1,2,3,4,5 --epochs "$epochs"
@@ -32,8 +33,11 @@ case "$name" in
   dpad_spiral)
     python -m method.train --variant dpad --simulation spiral --output-dir checkpoints/braid_synthetic --seed 0 --state-dim 2 --horizons 1,2,3,4,5 --epochs "$epochs"
     ;;
+  dpad_trig_input)
+    python -m method.train --variant dpad --simulation trig_input --output-dir checkpoints/braid_synthetic --seed 0 --state-dim 1 --horizons 1,2,3,4,5 --epochs "$epochs"
+    ;;
   *)
-    echo "Unknown baseline '$name'. Use all, linear_braid, dpad, or dpad_spiral." >&2
+    echo "Unknown baseline '$name'. Use all, linear_braid, dpad, dpad_spiral, or dpad_trig_input." >&2
     exit 2
     ;;
 esac

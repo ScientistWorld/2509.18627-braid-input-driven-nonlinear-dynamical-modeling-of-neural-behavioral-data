@@ -31,5 +31,10 @@
 - Finalized the scoring documentation, constraints, research direction, and train/test evaluation handoff.
 - Confirmed `python validate.py` and shell syntax checks pass locally without running new experiments.
 
+### [2026-06-01 06:45] - core_claim_plus
+
+- Prepared an expansion job for Appendix A.4.3's trigonometric input-encoder simulation.
+- Extended the run scripts and evaluators to recognize `trig_input` artifacts without changing the already validated stage-1 BRAID scope.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Not final while the trigonometric input-encoder expansion job is pending.

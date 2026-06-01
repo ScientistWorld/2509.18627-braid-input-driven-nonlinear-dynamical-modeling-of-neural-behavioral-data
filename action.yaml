@@ -1,6 +1,6 @@
-# Train/test split scores have been generated and audited.
-action: done
-gpus: 0
-test: false
+# Train the next synthetic expansion and refresh artifact-based scores.
+action: submit
+gpus: 1
+test: true
 milestone: core_claim_plus
-notes: "Fixed packaging paths: download.sh uses the checkout root and data/downloads/.gitkeep is trackable; no external downloads are required."
+notes: "Train BRAID nonlinear input-encoder and no-input baseline on the trigonometric input-encoder simulation, then regenerate scores and train/test audits."

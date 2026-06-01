@@ -83,6 +83,9 @@ SCORED_METHODS_BY_SIMULATION = {
     # enough to serve as official reproduced scores.
     "trig_behavior": {"braid", "dpad"},
     "spiral": {"braid"},
+    # Appendix A.4.3 uses a nonlinear input encoder, so the matching BRAID
+    # configuration is the nonlinear K/Kfw variant.
+    "trig_input": {"braid_nonlin_k", "dpad"},
 }
 
 
