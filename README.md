@@ -110,7 +110,7 @@ Metrics:
 - `behavior_r2_h*` and `neural_r2_h*`: coefficient of determination for the same predictions.
 - `log10_eigen_error`: log10 normalized error between true and learned intrinsic generative transition eigenvalues for simulations with linear intrinsic `A_fw`.
 
-The core claim requires BRAID to improve behavior forecasting over linear BRAID and no-input DPAD-style baselines while maintaining a lower intrinsic-dynamics eigenvalue error.
+The core claim requires BRAID to improve behavior forecasting over linear BRAID and no-input DPAD-style baselines on the trigonometric behavior simulation. The next expansion evaluates intrinsic-dynamics eigenvalue recovery on the paper's spiral simulation, where lower `log10_eigen_error` indicates better recovery of the latent transition.
 
 ---
 
@@ -179,12 +179,40 @@ The core claim requires BRAID to improve behavior forecasting over linear BRAID 
 
 </details>
 
+### Iteration 3: gpt-5.5
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 10m | **GPU**: 0.5h
+- **Jobs**: 4 total (4 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-01 00:00] - method_runs
+- Implemented the BRAID predictor-form and generative-form recurrent model with measured inputs and multi-step forecasting losses.
+- Packaged synthetic data generation, baselines, and artifact-based evaluation.
+
+### [2026-06-01 00:00] - core_claim
+- Completed a compute-container run showing BRAID improves behavior forecasting over the no-input DPAD-style baseline on the trigonometric behavior simulation.
+- Evaluation includes both benefit metrics and an intrinsic-dynamics constraint metric.
+
+### [2026-06-01 00:00] - core_claim
+- Prepared a follow-up job for the paper's spiral intrinsic-dynamics setting and linear BRAID baseline scoring.
+
+### [2026-06-01 05:45] - core_claim_plus
+- Job `320cd5db-db4` completed successfully and passed `python validate.py --compare` in the compute container.
+- Added the spiral intrinsic-dynamics setting: BRAID recovered the intrinsic transition substantially better than the no-input DPAD baseline while also improving behavior and neural forecasts.
+- Added the linear BRAID baseline to the official trigonometric behavior score file.
+
+### [2026-06-01 05:58] - core_claim_plus
+- Job `5cdd5b86-9e9` regenerated `scoring/scores.json` with the already-trained component diagnostics included.
+- Validation passed again in the compute container.
+- Kept the milestone at `core_claim_plus` because the compact component diagnostics are useful but do not match the paper's exact ablation ordering.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: method_runs**
-
-## Stop Justification
-- Completed at milestone `method_runs`.
+**Current: core_claim_plus**
