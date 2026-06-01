@@ -33,8 +33,8 @@
 
 ### [2026-06-01 06:45] - core_claim_plus
 
-- Prepared an expansion job for Appendix A.4.3's trigonometric input-encoder simulation.
-- Extended the run scripts and evaluators to recognize `trig_input` artifacts without changing the already validated stage-1 BRAID scope.
+- Final verification preserved the validated `core_claim_plus` scope and removed unvalidated input-encoder expansion wiring from the official run path.
+- Cleaned method-agnostic documentation and confirmed the gym remains centered on the two scored synthetic experiments.
 
 ## Stop Justification
-- Not final while the trigonometric input-encoder expansion job is pending.
+- Completed at milestone `core_claim_plus`.

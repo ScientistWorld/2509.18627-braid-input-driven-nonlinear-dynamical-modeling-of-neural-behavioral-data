@@ -13,24 +13,6 @@ set -e
 
 cd /home/user
 
-python -m method.train \
-  --variant braid_nonlin_k \
-  --simulation trig_input \
-  --output-dir checkpoints/braid_synthetic \
-  --seed 0 \
-  --state-dim 1 \
-  --horizons 1,2,3,4,5 \
-  --epochs "${BRAID_EPOCHS:-450}"
-
-python -m method.train \
-  --variant dpad \
-  --simulation trig_input \
-  --output-dir checkpoints/braid_synthetic \
-  --seed 0 \
-  --state-dim 1 \
-  --horizons 1,2,3,4,5 \
-  --epochs "${BRAID_EPOCHS:-450}"
-
 bash scripts/evaluate.sh /home/user/checkpoints/braid_synthetic
 bash scripts/evaluate_train.sh /home/user/checkpoints/braid_synthetic
 bash scripts/evaluate_test.sh /home/user/checkpoints/braid_synthetic

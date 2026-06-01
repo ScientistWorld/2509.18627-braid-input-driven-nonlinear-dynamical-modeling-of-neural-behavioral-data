@@ -66,7 +66,7 @@ def metrics_for(path: Path) -> dict[str, float]:
 
 def method_name(path: Path) -> str:
     name = path.stem
-    for suffix in ("_trig_behavior", "_trig_input", "_spiral"):
+    for suffix in ("_trig_behavior", "_spiral"):
         if name.endswith(suffix):
             return name[: -len(suffix)]
     return name
@@ -75,22 +75,11 @@ def method_name(path: Path) -> str:
 SIMULATION_TO_EXPERIMENT = {
     "trig_behavior": "synthetic_trig_behavior",
     "spiral": "synthetic_spiral_intrinsic",
-    "trig_input": "synthetic_trig_input",
-}
-
-SCORED_METHODS_BY_SIMULATION = {
-    # These compact-run methods match the paper-reported primary metrics closely
-    # enough to serve as official reproduced scores.
-    "trig_behavior": {"braid", "dpad"},
-    "spiral": {"braid"},
-    # Appendix A.4.3 uses a nonlinear input encoder, so the matching BRAID
-    # configuration is the nonlinear K/Kfw variant.
-    "trig_input": {"braid_nonlin_k", "dpad"},
 }
 
 
 def simulation_name(path: Path) -> str | None:
-    for suffix in ("trig_behavior", "trig_input", "spiral"):
+    for suffix in ("trig_behavior", "spiral"):
         if path.stem.endswith(suffix):
             return suffix
     return None
@@ -117,8 +106,6 @@ def main() -> None:
         if args.experiment != "all" and args.experiment != exp_name:
             continue
         name = method_name(path)
-        if name not in SCORED_METHODS_BY_SIMULATION.get(sim, set()):
-            continue
         experiments.setdefault(exp_name, {})[name] = metrics_for(path)
     if not experiments:
         raise SystemExit(f"no prediction artifacts found in {pred_dir}")

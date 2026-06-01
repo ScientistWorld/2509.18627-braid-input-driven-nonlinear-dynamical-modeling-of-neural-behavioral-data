@@ -1,6 +1,6 @@
-# Train the next synthetic expansion and refresh artifact-based scores.
-action: submit
-gpus: 1
-test: true
+# Final verification completed.
+action: done
+gpus: 0
+test: false
 milestone: core_claim_plus
-notes: "Train BRAID nonlinear input-encoder and no-input baseline on the trigonometric input-encoder simulation, then regenerate scores and train/test audits."
+notes: "Verified the core_claim_plus gym, cleaned method-agnostic documentation, and removed unvalidated expansion wiring from the final action path."

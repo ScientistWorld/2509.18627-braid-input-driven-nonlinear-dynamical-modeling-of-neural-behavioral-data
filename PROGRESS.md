@@ -32,15 +32,11 @@ The benchmark documentation has been filled in for targets, experiment purposes,
 
 ## Remaining
 
-Higher milestones would require reproducing more of the simulation matrix: additional random systems/folds, exact component ablation ordering at paper scale, and real NHP dataset experiments. The next submitted job expands coverage to the trigonometric input-encoder simulation by training the matching nonlinear input-encoder BRAID variant and the no-input ablation.
+Higher milestones would require reproducing more of the simulation matrix: additional random systems/folds, the trigonometric input-encoder simulation, exact component ablation ordering at paper scale, and real NHP dataset experiments.
 
 ## Issues
 
 The full NHP dataset reproduction is not attempted. The current environment targets the paper's synthetic core claim, which validates the algorithmic machinery before scaling to the paper's complete experimental suite.
-
-## Pending Job
-
-The current `scripts/run.sh` trains `braid_nonlin_k` and `dpad` on the trigonometric input-encoder simulation, then regenerates `scores.json`, train/test slice scores, and the split audit. This is an expansion beyond the already validated `core_claim_plus` package.
 
 ## Deviations From Paper
 

@@ -1,6 +1,6 @@
 # Scientist Constraints
 
-These constraints define what must stay fixed when a scientist agent tries to improve the reproduced BRAID scores. They are intended to prevent resource scaling or problem changes from looking like methodological progress.
+These constraints define what must stay fixed when a scientist agent tries to improve the reproduced scores. They are intended to prevent resource scaling or problem changes from looking like methodological progress.
 
 ## Data
 

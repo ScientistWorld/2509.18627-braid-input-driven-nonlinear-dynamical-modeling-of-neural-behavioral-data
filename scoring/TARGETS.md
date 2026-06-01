@@ -1,6 +1,6 @@
 # Evaluation Targets
 
-Every target listed here corresponds to metrics and methods present in `scoring/scores.json`.
+Every target listed here corresponds to metrics present in `scoring/scores.json`.
 
 ## Primary: synthetic_trig_behavior forecasting
 
@@ -25,9 +25,9 @@ Tests whether improved forecasts come from input-aware dynamics rather than from
 - **Metric**: `log10_eigen_error` in both scored experiments; lower is better.
 - **How to run**: `bash scripts/evaluate.sh checkpoints/braid_synthetic`.
 
-## Ablation: no-input baseline comparison
+## Ablation: no-input reference comparison
 
-Tests what breaks when the trigonometric behavior setting is scored with the official no-input recurrent baseline instead of the input-driven method.
+Tests what breaks when the trigonometric behavior setting is scored with a reference model that lacks measured input access.
 
-- **Metrics**: all `synthetic_trig_behavior` metrics for `dpad` in `scores.json`, compared against `braid` in the same experiment. Forecasting metrics are better when higher; `log10_eigen_error` is better when lower.
+- **Metrics**: all `synthetic_trig_behavior` metrics for the no-input reference in `scores.json`, compared against the input-aware reproduced method in the same experiment. Forecasting metrics are better when higher; `log10_eigen_error` is better when lower.
 - **How to run**: `bash scripts/evaluate.sh checkpoints/braid_synthetic`.

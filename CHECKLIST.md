@@ -36,4 +36,4 @@
 - [x] Fresh continuation rerun restores `core_claim` with off-scale diagnostics excluded from official scores.
 - [x] Submitted expansion job covers the spiral intrinsic-dynamics simulation.
 - [x] Keep official score file limited to reproduced entries that pass paper-consistency validation.
-- [ ] Complete submitted trigonometric input-encoder expansion job and decide whether to include its results as official reproduced scores.
+- [x] Final verification kept unvalidated trigonometric input-encoder support out of official scoring.

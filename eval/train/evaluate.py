@@ -16,7 +16,6 @@ HORIZONS = (1, 4, 8, 16)
 SIMULATION_TO_EXPERIMENT = {
     "trig_behavior": "synthetic_trig_behavior",
     "spiral": "synthetic_spiral_intrinsic",
-    "trig_input": "synthetic_trig_input",
 }
 
 
@@ -131,14 +130,14 @@ def metrics_for(path: Path) -> dict[str, float]:
 
 def method_name(path: Path) -> str:
     name = path.stem
-    for suffix in ("_trig_behavior", "_trig_input", "_spiral"):
+    for suffix in ("_trig_behavior", "_spiral"):
         if name.endswith(suffix):
             return name[: -len(suffix)]
     return name
 
 
 def simulation_name(path: Path) -> str | None:
-    for suffix in ("trig_behavior", "trig_input", "spiral"):
+    for suffix in ("trig_behavior", "spiral"):
         if path.stem.endswith(suffix):
             return suffix
     return None
