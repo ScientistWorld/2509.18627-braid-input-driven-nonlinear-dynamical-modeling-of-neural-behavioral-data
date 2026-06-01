@@ -20,6 +20,10 @@ The reproduced BRAID behavior decoding is close to the paper's Table 2 value, an
 
 `core_claim`: the fixed packaged reproduction was rerun in job `1aebc19a-531` and passed validation in the compute container. The official score file now includes the validated `braid` and `dpad` comparison, including both benefit forecasting metrics and the intrinsic-dynamics constraint metric.
 
+## Current Turn Plan
+
+Prepared an expansion job that adds the paper's spiral intrinsic-dynamics simulation as a separate scored experiment, aligns synthetic training horizons with the paper's `[1, 2, 3, 4, 5]` setup, and includes the linear BRAID baseline in official evaluation outputs. The current highest completed milestone remains `core_claim` until this submitted job finishes.
+
 ## Remaining
 
 Higher milestones would require reproducing more of the simulation matrix: additional random systems/folds, the spiral manifold, the trigonometric input-encoder simulation, and the paper's real NHP dataset experiments.

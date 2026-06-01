@@ -50,7 +50,9 @@ Delete this comment block and fill in your actual targets below.
 <!-- This should EXACTLY corresponds to the structure in your scores.json. -->
 # Targets
 
-Optimize the `synthetic_trig_behavior` experiment in `scoring/scores.json`.
+Optimize the experiments in `scoring/scores.json`.
+
+## synthetic_trig_behavior
 
 Primary target:
 
@@ -67,5 +69,23 @@ Constraint target:
 
 Ablation targets:
 
-- Preserve the official baseline comparison against `dpad`.
-- Treat `linear_braid`, `braid_nonlin_a`, `braid_nonlin_k`, and `braid_nonlin_cy` as optional diagnostic artifacts unless they are rerun with settings that put their metrics on the paper-reported scale.
+- Preserve the official baseline comparisons against `dpad` and `linear_braid`.
+- Treat `braid_nonlin_a`, `braid_nonlin_k`, and `braid_nonlin_cy` as optional diagnostic artifacts unless they are rerun with settings that put their metrics on the paper-reported scale.
+
+## synthetic_spiral_intrinsic
+
+Primary target:
+
+- Decrease `log10_eigen_error` for `braid`.
+
+Secondary targets:
+
+- Increase behavior and neural forecasting CC at horizons 1, 4, 8, and 16.
+
+Constraint target:
+
+- Preserve the recurrent latent forecasting protocol: methods may use future measured inputs, but not future neural observations or ground-truth latent states.
+
+Ablation target:
+
+- Preserve the official comparison against the no-input `dpad` baseline.

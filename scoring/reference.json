@@ -1,27 +1,78 @@
 {
   "experiments": {
     "synthetic_trig_behavior": {
-      "description": "BRAID Appendix A.4.2 trigonometric behavior simulation. Table 2 reports 1-step CC, and Table A.3 reports intrinsic-dynamics eigenvalue recovery.",
-      "weight": 1.0,
+      "description": "BRAID Appendix A.4.2 trigonometric behavior simulation. Table 2 reports 1-step behavior and neural prediction CC.",
+      "weight": 0.65,
       "primary_metric": "behavior_cc_h1",
       "metrics": {
-        "behavior_cc_h1": {"higher_is_better": true, "coefficient": 1.0},
-        "behavior_cc_h8": {"higher_is_better": true, "coefficient": 0.4},
-        "behavior_cc_h16": {"higher_is_better": true, "coefficient": 0.3},
-        "behavior_r2_h1": {"higher_is_better": true, "coefficient": 0.4},
-        "behavior_r2_h4": {"higher_is_better": true, "coefficient": 0.3},
-        "behavior_r2_h8": {"higher_is_better": true, "coefficient": 0.2},
-        "behavior_r2_h16": {"higher_is_better": true, "coefficient": 0.15},
-        "neural_cc_h1": {"higher_is_better": true, "coefficient": 0.5},
-        "behavior_cc_h4": {"higher_is_better": true, "coefficient": 0.7},
-        "neural_cc_h4": {"higher_is_better": true, "coefficient": 0.3},
-        "neural_cc_h8": {"higher_is_better": true, "coefficient": 0.2},
-        "neural_cc_h16": {"higher_is_better": true, "coefficient": 0.15},
-        "neural_r2_h1": {"higher_is_better": true, "coefficient": 0.2},
-        "neural_r2_h4": {"higher_is_better": true, "coefficient": 0.15},
-        "neural_r2_h8": {"higher_is_better": true, "coefficient": 0.1},
-        "neural_r2_h16": {"higher_is_better": true, "coefficient": 0.08},
-        "log10_eigen_error": {"higher_is_better": false, "coefficient": -0.5}
+        "behavior_cc_h1": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "behavior_cc_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.4
+        },
+        "behavior_cc_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.3
+        },
+        "behavior_r2_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.4
+        },
+        "behavior_r2_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.3
+        },
+        "behavior_r2_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "behavior_r2_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.15
+        },
+        "neural_cc_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.5
+        },
+        "behavior_cc_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.7
+        },
+        "neural_cc_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.3
+        },
+        "neural_cc_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "neural_cc_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.15
+        },
+        "neural_r2_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "neural_r2_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.15
+        },
+        "neural_r2_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.1
+        },
+        "neural_r2_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.08
+        },
+        "log10_eigen_error": {
+          "higher_is_better": false,
+          "coefficient": -0.5
+        }
       },
       "results": {
         "linear_braid": {
@@ -41,7 +92,7 @@
         },
         "braid_nonlin_k": {
           "type": "proposed",
-          "behavior_cc_h1": 0.7680,
+          "behavior_cc_h1": 0.768,
           "neural_cc_h1": 0.6983
         },
         "braid_nonlin_cy": {
@@ -52,7 +103,91 @@
         "braid": {
           "type": "proposed",
           "behavior_cc_h1": 0.8696,
-          "neural_cc_h1": 0.8913,
+          "neural_cc_h1": 0.8913
+        }
+      }
+    },
+    "synthetic_spiral_intrinsic": {
+      "description": "BRAID Appendix A.4.1 spiral behavior-manifold simulation intrinsic-dynamics recovery. Table A.3 reports log10 normalized eigenvalue error.",
+      "weight": 0.35,
+      "primary_metric": "log10_eigen_error",
+      "metrics": {
+        "behavior_cc_h1": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "behavior_cc_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.4
+        },
+        "behavior_cc_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.3
+        },
+        "behavior_r2_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.4
+        },
+        "behavior_r2_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.3
+        },
+        "behavior_r2_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "behavior_r2_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.15
+        },
+        "neural_cc_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.5
+        },
+        "behavior_cc_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.7
+        },
+        "neural_cc_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.3
+        },
+        "neural_cc_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "neural_cc_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.15
+        },
+        "neural_r2_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "neural_r2_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.15
+        },
+        "neural_r2_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.1
+        },
+        "neural_r2_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.08
+        },
+        "log10_eigen_error": {
+          "higher_is_better": false,
+          "coefficient": -0.5
+        }
+      },
+      "results": {
+        "dpad": {
+          "type": "baseline",
+          "log10_eigen_error": 0.0357
+        },
+        "braid": {
+          "type": "proposed",
           "log10_eigen_error": -1.3963
         }
       }

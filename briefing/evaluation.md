@@ -24,4 +24,4 @@ Metrics:
 - `behavior_r2_h*` and `neural_r2_h*`: coefficient of determination for the same predictions.
 - `log10_eigen_error`: log10 normalized error between true and learned intrinsic generative transition eigenvalues for simulations with linear intrinsic `A_fw`.
 
-The core claim requires BRAID to improve behavior forecasting over linear BRAID and no-input DPAD-style baselines while maintaining a lower intrinsic-dynamics eigenvalue error.
+The core claim requires BRAID to improve behavior forecasting over linear BRAID and no-input DPAD-style baselines on the trigonometric behavior simulation. The next expansion evaluates intrinsic-dynamics eigenvalue recovery on the paper's spiral simulation, where lower `log10_eigen_error` indicates better recovery of the latent transition.

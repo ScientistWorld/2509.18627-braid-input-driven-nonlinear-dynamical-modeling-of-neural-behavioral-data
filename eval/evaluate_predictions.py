@@ -72,25 +72,48 @@ def method_name(path: Path) -> str:
     return name
 
 
+SIMULATION_TO_EXPERIMENT = {
+    "trig_behavior": "synthetic_trig_behavior",
+    "spiral": "synthetic_spiral_intrinsic",
+    "trig_input": "synthetic_trig_input",
+}
+
+
+def simulation_name(path: Path) -> str | None:
+    for suffix in ("trig_behavior", "trig_input", "spiral"):
+        if path.stem.endswith(suffix):
+            return suffix
+    return None
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pred-dir", default="checkpoints/braid_synthetic")
     parser.add_argument("--output", default="scoring/scores.json")
-    parser.add_argument("--experiment", default="synthetic_trig_behavior")
+    parser.add_argument(
+        "--experiment",
+        default="all",
+        help="Experiment to evaluate, or 'all' to group artifacts by simulation suffix.",
+    )
     args = parser.parse_args()
 
     pred_dir = Path(args.pred_dir)
-    results = {}
-    official_methods = {"braid", "dpad"}
+    official_methods = {"braid", "dpad", "linear_braid"}
+    experiments: dict[str, dict[str, dict[str, float]]] = {}
     for path in sorted(pred_dir.glob("*.npz")):
-        if path.stem.endswith("trig_behavior"):
-            name = method_name(path)
-            if name not in official_methods:
-                continue
-            results[name] = metrics_for(path)
-    if not results:
+        sim = simulation_name(path)
+        if sim is None:
+            continue
+        exp_name = SIMULATION_TO_EXPERIMENT[sim]
+        if args.experiment != "all" and args.experiment != exp_name:
+            continue
+        name = method_name(path)
+        if name not in official_methods:
+            continue
+        experiments.setdefault(exp_name, {})[name] = metrics_for(path)
+    if not experiments:
         raise SystemExit(f"no prediction artifacts found in {pred_dir}")
-    scores = {"experiments": {args.experiment: {"results": results}}}
+    scores = {"experiments": {name: {"results": results} for name, results in experiments.items()}}
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w") as f:

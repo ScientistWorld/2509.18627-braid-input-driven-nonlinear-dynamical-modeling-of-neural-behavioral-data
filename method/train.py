@@ -130,7 +130,7 @@ def main() -> None:
     parser.add_argument("--n-sequences", type=int, default=96)
     parser.add_argument("--seq-len", type=int, default=160)
     parser.add_argument("--noise-std", type=float, default=0.08)
-    parser.add_argument("--horizons", default="1,2,4,8")
+    parser.add_argument("--horizons", default="1,2,3,4,5")
     parser.add_argument("--epochs", type=int, default=450)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--lr", type=float, default=1e-3)

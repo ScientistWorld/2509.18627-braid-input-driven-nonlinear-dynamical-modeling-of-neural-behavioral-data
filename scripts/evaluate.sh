@@ -30,4 +30,4 @@ pred_dir="${1:-checkpoints/braid_synthetic}"
 python -m eval.evaluate_predictions \
   --pred-dir "$pred_dir" \
   --output scoring/scores.json \
-  --experiment synthetic_trig_behavior
+  --experiment all
