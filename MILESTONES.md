@@ -49,4 +49,4 @@
 - Left the milestone at `core_claim_plus`; residual stage-2 code is packaged but not used to raise the official scored claim.
 
 ## Stop Justification
-- Final verification complete at milestone `core_claim_plus`.
+- Completed at milestone `core_claim_plus`.
