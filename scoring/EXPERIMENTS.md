@@ -57,3 +57,10 @@ Delete this comment block and fill in your actual experiments below.
 <!-- This is high-level only. Explain WHAT the experiment is trying to show, NOT HOW the method works. -->
 
 <!-- The experiment headings here should EXACTLY match the experiment-name keys in your scores.json. -->
+# Experiments
+
+## synthetic_trig_behavior
+
+This experiment tests whether a method can forecast nonlinear behavior and neural activity in a measured-input dynamical system. It also checks whether the method recovers the intrinsic latent transition rather than absorbing input effects into that transition.
+
+The expected comparison is against a fully linear version of the same modeling family and a no-input recurrent baseline.

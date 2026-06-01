@@ -92,3 +92,8 @@ sequence-processing component. ...
 
 Delete this comment block and fill in your actual direction below.
 -->
+# Direction
+
+Future work should remain within input-driven latent dynamical modeling for neural-behavioral time series. Valid improvements include better BRAID training, alternative nonlinear maps within the predictor/generative RNN framework, better staged optimization, or additional faithful baselines from the paper.
+
+Invalid directions include supervised models that directly map windows to outputs without recurrent latent dynamics, methods that ignore measured inputs while using future labels, or evaluators that rerun the method internally.

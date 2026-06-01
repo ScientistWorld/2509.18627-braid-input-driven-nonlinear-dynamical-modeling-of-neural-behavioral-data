@@ -13,8 +13,5 @@ set -e
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
-
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+export BRAID_EPOCHS="${BRAID_EPOCHS:-450}"
+bash scripts/reproduce.sh

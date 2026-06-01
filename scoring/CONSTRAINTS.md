@@ -76,3 +76,12 @@ Example checklist (for the sentiment analysis example above):
 ONLY WRITE ABOUT WHAT TO RESTRICT. NEVER WRITE ABOUT WHAT REMAINS OPEN.
 
 -->
+# Constraints
+
+Methods must use the same generated training, validation, and test split produced by `data/synthetic_braid.py` for the selected seed.
+
+Evaluation must read prediction artifacts and must not regenerate predictions inside `eval/`.
+
+Do not use ground-truth latent states, ground-truth system matrices, or future neural observations during method inference. Future measured inputs may be used for multi-step forecasting, matching the paper's protocol.
+
+Resource scaling should not be counted as an algorithmic improvement: keep the same synthetic system, split, sequence length, and state dimension unless explicitly creating a separate experiment.

@@ -18,7 +18,9 @@ set -e
 
 cd /home/user
 
-# TODO: implement full reproduction pipeline
-# e.g.:
-#   bash scripts/baseline.sh
-#   bash scripts/method.sh
+rm -rf checkpoints/braid_synthetic
+mkdir -p checkpoints/braid_synthetic
+
+bash scripts/baseline.sh all
+bash scripts/method.sh
+bash scripts/evaluate.sh checkpoints/braid_synthetic

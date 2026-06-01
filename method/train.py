@@ -1,0 +1,126 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from data.synthetic_braid import make_dataset
+from method.braid_model import BraidStage1, NonlinearConfig, predict, train_stage
+
+
+def split_arrays(dataset, train_frac=0.70, val_frac=0.15):
+    n = dataset.y.shape[0]
+    n_train = int(n * train_frac)
+    n_val = int(n * val_frac)
+    train = (dataset.y[:n_train], dataset.z[:n_train], dataset.u[:n_train])
+    val = (dataset.y[n_train : n_train + n_val], dataset.z[n_train : n_train + n_val], dataset.u[n_train : n_train + n_val])
+    test = (dataset.y[n_train + n_val :], dataset.z[n_train + n_val :], dataset.u[n_train + n_val :])
+    return train, val, test
+
+
+def config_for_variant(variant: str) -> tuple[NonlinearConfig, bool]:
+    if variant == "braid":
+        return NonlinearConfig(behavior_decoder=True), True
+    if variant == "linear_braid":
+        return NonlinearConfig(behavior_decoder=False), True
+    if variant == "dpad":
+        return NonlinearConfig(behavior_decoder=True), False
+    raise ValueError(f"unknown variant {variant}")
+
+
+def run(args: argparse.Namespace) -> None:
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+    device = torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "cpu")
+    dataset = make_dataset(
+        kind=args.simulation,
+        seed=args.seed,
+        n_sequences=args.n_sequences,
+        seq_len=args.seq_len,
+        noise_std=args.noise_std,
+    )
+    train, val, test = split_arrays(dataset)
+    y_dim, z_dim, u_dim = dataset.y.shape[-1], dataset.z.shape[-1], dataset.u.shape[-1]
+    cfg, use_input = config_for_variant(args.variant)
+    model = BraidStage1(y_dim, z_dim, u_dim, x_dim=args.state_dim, config=cfg, use_input=use_input).to(device)
+    horizons = [int(h) for h in args.horizons.split(",")]
+
+    stage1_val = train_stage(
+        model,
+        train,
+        val,
+        horizons=horizons,
+        target="z",
+        train_modules=[model.A, model.A_fw, model.K, model.K_fw, model.Cz],
+        epochs=args.epochs,
+        batch_size=args.batch_size,
+        lr=args.lr,
+        patience=args.patience,
+        device=device,
+    )
+    stage1b_val = train_stage(
+        model,
+        train,
+        val,
+        horizons=horizons,
+        target="y",
+        train_modules=[model.Cy],
+        epochs=max(80, args.epochs // 3),
+        batch_size=args.batch_size,
+        lr=args.lr,
+        patience=max(10, args.patience // 2),
+        device=device,
+    )
+
+    preds = predict(model, *test, horizons=[1, 4, 8, 16], device=device)
+    out_dir = Path(args.output_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / f"{args.variant}_{args.simulation}.npz"
+    arrays = {k: v.numpy() for k, v in preds.items()}
+    arrays["true_A"] = dataset.true_A
+    a_fw = model.learned_A_fw()
+    if a_fw is not None:
+        arrays["learned_A_fw"] = a_fw.numpy()
+    np.savez_compressed(out_path, **arrays)
+
+    meta = {
+        "variant": args.variant,
+        "simulation": args.simulation,
+        "seed": args.seed,
+        "horizons_trained": horizons,
+        "stage1_val_mse": stage1_val,
+        "stage1b_val_mse": stage1b_val,
+        "output": str(out_path),
+        "device": str(device),
+        "dataset": dataset.config,
+    }
+    with (out_dir / f"{args.variant}_{args.simulation}.json").open("w") as f:
+        json.dump(meta, f, indent=2)
+    print(json.dumps(meta, indent=2))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--variant", choices=["braid", "linear_braid", "dpad"], default="braid")
+    parser.add_argument("--simulation", choices=["trig_behavior", "trig_input", "spiral"], default="trig_behavior")
+    parser.add_argument("--output-dir", default="checkpoints/braid_synthetic")
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--state-dim", type=int, default=1)
+    parser.add_argument("--n-sequences", type=int, default=96)
+    parser.add_argument("--seq-len", type=int, default=160)
+    parser.add_argument("--noise-std", type=float, default=0.08)
+    parser.add_argument("--horizons", default="1,2,4,8")
+    parser.add_argument("--epochs", type=int, default=450)
+    parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--patience", type=int, default=45)
+    parser.add_argument("--cpu", action="store_true")
+    args = parser.parse_args()
+    run(args)
+
+
+if __name__ == "__main__":
+    main()

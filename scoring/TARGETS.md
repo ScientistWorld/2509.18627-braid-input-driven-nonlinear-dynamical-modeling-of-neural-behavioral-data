@@ -48,3 +48,19 @@ Delete this comment block and fill in your actual targets below.
 <!-- This is high-level. IT IS ABOUT CONCEPT, NOT NUMBERS. DO NOT INCLUDE ANY ACTUAL VALUES FROM THE PAPER OR YOUR EXPERIMENTS HERE. -->
 
 <!-- This should EXACTLY corresponds to the structure in your scores.json. -->
+# Targets
+
+Optimize the `synthetic_trig_behavior` experiment in `scoring/scores.json`.
+
+Primary target:
+
+- Increase `behavior_cc_h1` and `behavior_cc_h4` for `braid`.
+
+Secondary targets:
+
+- Increase `neural_cc_h1` and `neural_cc_h4`.
+- Improve longer-horizon forecasting metrics `behavior_cc_h8`, `behavior_cc_h16`, `neural_cc_h8`, and `neural_cc_h16`.
+
+Constraint target:
+
+- Decrease `log10_eigen_error`. Improvements should not come from better output fitting while conflating input-driven dynamics with the intrinsic generative transition.

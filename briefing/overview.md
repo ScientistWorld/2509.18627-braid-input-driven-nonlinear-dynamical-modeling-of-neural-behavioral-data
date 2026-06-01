@@ -12,3 +12,6 @@
 ## Key Results
 
 <!-- 2-3 bullet points: main findings or numbers in bullet points -->
+# Overview
+
+BRAID models neural and behavioral time series as an input-driven nonlinear latent dynamical system. Its key distinction is learning both a predictor RNN for state inference from neural activity and measured inputs, and a separate generative RNN for multi-step forecasting using future inputs. The reproduction focuses on the paper's synthetic trigonometric behavior simulation and evaluates behavior forecasting, neural forecasting, and recovery of intrinsic dynamics.

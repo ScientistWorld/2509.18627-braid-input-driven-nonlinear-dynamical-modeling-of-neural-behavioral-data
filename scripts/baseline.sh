@@ -17,4 +17,21 @@ set -e
 
 cd /home/user
 
-# TODO: run baseline
+name="${1:-all}"
+epochs="${BRAID_EPOCHS:-450}"
+
+case "$name" in
+  all)
+    python -m method.train --variant linear_braid --simulation trig_behavior --output-dir checkpoints/braid_synthetic --seed 0 --state-dim 1 --horizons 1,2,4,8 --epochs "$epochs"
+    python -m method.train --variant dpad --simulation trig_behavior --output-dir checkpoints/braid_synthetic --seed 0 --state-dim 1 --horizons 1,2,4,8 --epochs "$epochs"
+    ;;
+  linear_braid|dpad)
+    python -m method.train --variant "$name" --simulation trig_behavior --output-dir checkpoints/braid_synthetic --seed 0 --state-dim 1 --horizons 1,2,4,8 --epochs "$epochs"
+    ;;
+  *)
+    echo "Unknown baseline '$name'. Use all, linear_braid, or dpad." >&2
+    exit 2
+    ;;
+esac
+
+bash scripts/evaluate.sh checkpoints/braid_synthetic

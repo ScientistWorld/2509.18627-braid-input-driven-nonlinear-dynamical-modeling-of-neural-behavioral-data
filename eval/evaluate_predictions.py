@@ -1,0 +1,98 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+
+
+def corrcoef(pred: np.ndarray, true: np.ndarray) -> float:
+    p = pred.reshape(-1, pred.shape[-1])
+    t = true.reshape(-1, true.shape[-1])
+    vals = []
+    for i in range(p.shape[1]):
+        pi = p[:, i] - p[:, i].mean()
+        ti = t[:, i] - t[:, i].mean()
+        denom = np.sqrt(np.sum(pi**2) * np.sum(ti**2))
+        vals.append(0.0 if denom < 1e-12 else float(np.sum(pi * ti) / denom))
+    return float(np.mean(vals))
+
+
+def r2_score(pred: np.ndarray, true: np.ndarray) -> float:
+    p = pred.reshape(-1, pred.shape[-1])
+    t = true.reshape(-1, true.shape[-1])
+    ss_res = np.sum((t - p) ** 2, axis=0)
+    ss_tot = np.sum((t - t.mean(axis=0, keepdims=True)) ** 2, axis=0) + 1e-12
+    return float(np.mean(1.0 - ss_res / ss_tot))
+
+
+def eigen_error(path: Path) -> float | None:
+    data = np.load(path)
+    if "learned_A_fw" not in data or "true_A" not in data:
+        return None
+    true = np.linalg.eigvals(data["true_A"])
+    learned = np.linalg.eigvals(data["learned_A_fw"])
+    if true.shape[0] <= 1:
+        err = np.linalg.norm(true - learned) / (np.linalg.norm(true) + 1e-12)
+    else:
+        # Brute force is fine for the small latent dimensions used here.
+        import itertools
+
+        err = min(
+            np.linalg.norm(true - learned[list(perm)]) / (np.linalg.norm(true) + 1e-12)
+            for perm in itertools.permutations(range(len(learned)))
+        )
+    return float(np.log10(err + 1e-12))
+
+
+def metrics_for(path: Path) -> dict[str, float]:
+    data = np.load(path)
+    metrics = {}
+    for h in (1, 4, 8, 16):
+        z_pred = data[f"z_pred_h{h}"]
+        z_true = data[f"z_true_h{h}"]
+        y_pred = data[f"y_pred_h{h}"]
+        y_true = data[f"y_true_h{h}"]
+        metrics[f"behavior_cc_h{h}"] = corrcoef(z_pred, z_true)
+        metrics[f"neural_cc_h{h}"] = corrcoef(y_pred, y_true)
+        metrics[f"behavior_r2_h{h}"] = r2_score(z_pred, z_true)
+        metrics[f"neural_r2_h{h}"] = r2_score(y_pred, y_true)
+    eig = eigen_error(path)
+    if eig is not None:
+        metrics["log10_eigen_error"] = eig
+    return metrics
+
+
+def method_name(path: Path) -> str:
+    name = path.stem
+    for suffix in ("_trig_behavior", "_trig_input", "_spiral"):
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
+    return name
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--pred-dir", default="checkpoints/braid_synthetic")
+    parser.add_argument("--output", default="scoring/scores.json")
+    parser.add_argument("--experiment", default="synthetic_trig_behavior")
+    args = parser.parse_args()
+
+    pred_dir = Path(args.pred_dir)
+    results = {}
+    for path in sorted(pred_dir.glob("*.npz")):
+        if path.stem.endswith("trig_behavior"):
+            results[method_name(path)] = metrics_for(path)
+    if not results:
+        raise SystemExit(f"no prediction artifacts found in {pred_dir}")
+    scores = {"experiments": {args.experiment: {"results": results}}}
+    out = Path(args.output)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w") as f:
+        json.dump(scores, f, indent=2, sort_keys=True)
+    print(json.dumps(scores, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

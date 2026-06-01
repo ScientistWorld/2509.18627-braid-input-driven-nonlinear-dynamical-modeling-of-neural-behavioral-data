@@ -15,3 +15,10 @@ Do NOT describe the paper's method or solution here — only the problem itself.
 ## Success Criteria
 
 <!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+# Problem Definition
+
+Given time series of neural activity `y_k`, behavior `z_k`, and measured external inputs `u_k`, learn a latent dynamical model that can forecast future neural and behavioral observations from past neural activity plus current/future measured inputs.
+
+The benchmark uses the paper's synthetic input-driven dynamical systems from Appendix A.4. The central task is to model nonlinear neural-behavioral data without conflating the measured input dynamics with the intrinsic latent transition dynamics.
+
+The primary reproduced setting is the trigonometric behavior simulation. Data are generated from a latent linear intrinsic transition driven by temporally structured external inputs; neural observations are linear in latent state and input; behavior is a sinusoidal nonlinear readout of latent state plus input.

@@ -26,5 +26,8 @@ cd /home/user
 
 mkdir -p scoring
 
-# TODO: implement evaluation using code in eval/
-# Must write scoring/scores.json at the end
+pred_dir="${1:-checkpoints/braid_synthetic}"
+python -m eval.evaluate_predictions \
+  --pred-dir "$pred_dir" \
+  --output scoring/scores.json \
+  --experiment synthetic_trig_behavior
