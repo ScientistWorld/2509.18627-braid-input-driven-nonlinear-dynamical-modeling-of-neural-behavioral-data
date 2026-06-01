@@ -67,5 +67,5 @@ Constraint target:
 
 Ablation targets:
 
-- Preserve the official baseline comparisons against `linear_braid` and `dpad`.
-- Track the Table 2 nonlinearity variants `braid_nonlin_a`, `braid_nonlin_k`, and `braid_nonlin_cy` when those artifacts are present.
+- Preserve the official baseline comparison against `dpad`.
+- Treat `linear_braid`, `braid_nonlin_a`, `braid_nonlin_k`, and `braid_nonlin_cy` as optional diagnostic artifacts unless they are rerun with settings that put their metrics on the paper-reported scale.

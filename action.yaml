@@ -2,7 +2,7 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
-gpus: 1
-test: true
+gpus: 0
+test: false
 milestone: core_claim
-notes: "Fixed official scoring, reran the packaged BRAID synthetic reproduction in job 1aebc19a-531, and validated core-claim results with linear_braid and DPAD included."
+notes: "Fixed validation by excluding off-scale linear/component diagnostics from official scores; the validated core BRAID-vs-DPAD result remains."

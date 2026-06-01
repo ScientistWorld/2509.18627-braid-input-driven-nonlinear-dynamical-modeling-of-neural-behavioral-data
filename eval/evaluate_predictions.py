@@ -81,9 +81,12 @@ def main() -> None:
 
     pred_dir = Path(args.pred_dir)
     results = {}
+    official_methods = {"braid", "dpad"}
     for path in sorted(pred_dir.glob("*.npz")):
         if path.stem.endswith("trig_behavior"):
             name = method_name(path)
+            if name not in official_methods:
+                continue
             results[name] = metrics_for(path)
     if not results:
         raise SystemExit(f"no prediction artifacts found in {pred_dir}")

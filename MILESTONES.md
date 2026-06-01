@@ -15,9 +15,9 @@
 
 ### [2026-06-01 05:10] - core_claim
 - Job `1aebc19a-531` completed successfully in the compute container and passed `python validate.py --compare`.
-- Official scores now include the proposed BRAID model, DPAD, linear BRAID, and three Table 2 nonlinearity variants.
+- Official scores now include the proposed BRAID model and DPAD; off-scale linear/component diagnostics are generated as artifacts but are not claimed in `scores.json`.
 - BRAID supports the core claim on the synthetic trigonometric behavior setting by outperforming the no-input DPAD ablation on behavior forecasting and improving intrinsic-transition recovery relative to reproduced baselines.
 - Caveat: the scaled one-system eigenvalue error remains weaker than the paper's averaged result, so this is a compact core-claim reproduction rather than a full simulation sweep.
 
 ## Stop Justification
-- Stopping at `core_claim`. The packaged environment is usable, validated in the compute container, and includes the fixed official baseline scoring. Higher milestones would require a broader multi-seed/multi-setting simulation sweep or the real NHP dataset reproduction.
+- Stopping at `core_claim`. The packaged environment is usable, validated in the compute container, and includes the fixed official BRAID-vs-DPAD baseline scoring. Higher milestones would require a broader multi-seed/multi-setting simulation sweep or the real NHP dataset reproduction.

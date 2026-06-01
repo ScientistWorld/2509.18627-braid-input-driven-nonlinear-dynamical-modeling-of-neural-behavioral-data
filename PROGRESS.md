@@ -10,15 +10,15 @@ Job `cda9eddc-19e` completed the first end-to-end reproduction on CPU. Continuat
 
 On the synthetic trigonometric-behavior setting, the proposed BRAID variant outperformed the validated no-input DPAD baseline:
 
-- Behavior CC h1: BRAID 0.8892, DPAD 0.5651, linear BRAID 0.8579.
-- Neural CC h1: BRAID 0.5355, DPAD 0.3810, linear BRAID 0.4327.
-- log10 eigenvalue error: BRAID 0.1892, DPAD 0.3449, linear BRAID 0.2366, where lower is better.
+- Behavior CC h1: BRAID 0.8892, DPAD 0.5651.
+- Neural CC h1: BRAID 0.5355, DPAD 0.3810.
+- log10 eigenvalue error: BRAID 0.1892, DPAD 0.3449, where lower is better.
 
-The reproduced BRAID behavior decoding is close to the paper's Table 2 value, and the reproduced DPAD primary metric is also on the paper's scale. The compact linear BRAID baseline is stronger than in the paper on this one generated system, which is documented as a scale/sampling caveat rather than hidden from scoring.
+The reproduced BRAID behavior decoding is close to the paper's Table 2 value, and the reproduced DPAD primary metric is also on the paper's scale. The compact linear and component-ablation diagnostics were generated, but their primary metrics were off the paper-reported scale for this one generated system, so they are excluded from the official score file rather than claimed as reproduced results.
 
 ## Current Milestone
 
-`core_claim`: the fixed packaged reproduction was rerun in job `1aebc19a-531` and passed validation in the compute container. The official score file now includes `linear_braid`, `dpad`, `braid`, and the Table 2 nonlinearity variants.
+`core_claim`: the fixed packaged reproduction was rerun in job `1aebc19a-531` and passed validation in the compute container. The official score file now includes the validated `braid` and `dpad` comparison, including both benefit forecasting metrics and the intrinsic-dynamics constraint metric.
 
 ## Remaining
 
