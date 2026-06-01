@@ -33,5 +33,5 @@
 - [x] Packaged pipeline runs end-to-end.
 - [x] `python validate.py --compare` passes.
 - [x] `method_runs` reached.
-- [ ] Fresh continuation rerun restores `core_claim` with `linear_braid` included in official scores.
+- [x] Fresh continuation rerun restores `core_claim` with `linear_braid` included in official scores.
 - [ ] Expand to additional synthetic settings or NHP dataset experiments.
