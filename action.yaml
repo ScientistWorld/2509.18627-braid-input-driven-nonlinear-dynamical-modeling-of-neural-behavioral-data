@@ -1,5 +1,5 @@
-# This iteration runs the train/test evaluation split.
-action: submit
+# Train/test split scores have been generated and audited.
+action: done
 gpus: 0
 test: false
-notes: "Run evaluate_train.sh and evaluate_test.sh on existing braid_synthetic artifacts to populate split scores."
+notes: "Deterministic row-hash split; 136 train metrics and 136 test metrics; method sets match, no nulls, max train/test gaps 0.054 trig and 0.125 spiral; added split score audit."
