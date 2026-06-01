@@ -34,5 +34,6 @@
 - [x] `python validate.py --compare` passes.
 - [x] `method_runs` reached.
 - [x] Fresh continuation rerun restores `core_claim` with off-scale diagnostics excluded from official scores.
-- [ ] Submitted expansion job covers the spiral intrinsic-dynamics simulation.
+- [x] Submitted expansion job covers the spiral intrinsic-dynamics simulation.
+- [ ] Regenerate score file with already-trained component diagnostics included.
 - [ ] Expand to the trigonometric input-encoder simulation or NHP dataset experiments.

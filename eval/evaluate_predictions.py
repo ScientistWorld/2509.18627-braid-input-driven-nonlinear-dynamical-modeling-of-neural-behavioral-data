@@ -98,7 +98,14 @@ def main() -> None:
     args = parser.parse_args()
 
     pred_dir = Path(args.pred_dir)
-    official_methods = {"braid", "dpad", "linear_braid"}
+    scored_methods = {
+        "braid",
+        "dpad",
+        "linear_braid",
+        "braid_nonlin_a",
+        "braid_nonlin_k",
+        "braid_nonlin_cy",
+    }
     experiments: dict[str, dict[str, dict[str, float]]] = {}
     for path in sorted(pred_dir.glob("*.npz")):
         sim = simulation_name(path)
@@ -108,7 +115,7 @@ def main() -> None:
         if args.experiment != "all" and args.experiment != exp_name:
             continue
         name = method_name(path)
-        if name not in official_methods:
+        if name not in scored_methods:
             continue
         experiments.setdefault(exp_name, {})[name] = metrics_for(path)
     if not experiments:

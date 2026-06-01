@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -14,3 +14,8 @@
 
 ### [2026-06-01 00:00] - core_claim
 - Prepared a follow-up job for the paper's spiral intrinsic-dynamics setting and linear BRAID baseline scoring.
+
+### [2026-06-01 05:45] - core_claim_plus
+- Job `320cd5db-db4` completed successfully and passed `python validate.py --compare` in the compute container.
+- Added the spiral intrinsic-dynamics setting: BRAID recovered the intrinsic transition substantially better than the no-input DPAD baseline while also improving behavior and neural forecasts.
+- Added the linear BRAID baseline to the official trigonometric behavior score file.

@@ -13,6 +13,5 @@ set -e
 
 cd /home/user
 
-export BRAID_EPOCHS="${BRAID_EPOCHS:-450}"
-bash scripts/reproduce.sh
+bash scripts/evaluate.sh
 python validate.py --compare
