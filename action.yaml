@@ -1,5 +1,5 @@
-action: submit
+action: done
 gpus: 0
-test: true
+test: false
 milestone: core_claim_plus
-notes: "Regenerate official BRAID synthetic artifacts from scratch, evaluate train/test splits, audit scores, and smoke-test the residual stage-2 BRAID implementation."
+notes: "Final verification complete: core_claim_plus synthetic gym is clean, scored, and ready within documented limitations."

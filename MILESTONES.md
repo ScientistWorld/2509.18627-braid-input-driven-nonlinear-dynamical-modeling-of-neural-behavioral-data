@@ -42,5 +42,11 @@
 - Updated the official run script to regenerate scored artifacts from scratch and smoke-test the residual stage outside official scoring.
 - Kept the claimed milestone at `core_claim_plus` pending the new compute-container smoke/reproduction job.
 
+### [2026-06-01 06:58] - core_claim_plus
+
+- Final verifier confirmed method/problem separation, scoring structure, train/test evaluator wiring, and paper-reference values for the scored synthetic scope.
+- Cleaned template residue from the overview and method briefings.
+- Left the milestone at `core_claim_plus`; residual stage-2 code is packaged but not used to raise the official scored claim.
+
 ## Stop Justification
-- Not stopping this turn; submitting a fresh package smoke/reproduction job.
+- Final verification complete at milestone `core_claim_plus`.

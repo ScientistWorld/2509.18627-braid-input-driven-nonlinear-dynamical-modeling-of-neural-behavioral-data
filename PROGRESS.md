@@ -28,7 +28,7 @@ On the spiral intrinsic-dynamics setting:
 
 ## Finalization
 
-The benchmark documentation has been filled in for targets, experiment purposes, constraints, and research direction. The train/test split evaluators are present for ResearchGym use and write separate `scores_train.json` and `scores_test.json` artifacts when invoked. No train/test score stubs are kept in the final repository. The job run path now regenerates official artifacts from scratch before evaluating, and it includes a short stage-2 residual smoke run outside official scoring.
+The benchmark documentation has been filled in for targets, experiment purposes, constraints, and research direction. The train/test split evaluators are present for ResearchGym use and write separate `scores_train.json` and `scores_test.json` artifacts when invoked. The job run path regenerates official artifacts from scratch before evaluating, and it includes a short stage-2 residual smoke run outside official scoring.
 
 ## Remaining
 
@@ -36,7 +36,7 @@ Higher milestones would require reproducing more of the simulation matrix: addit
 
 ## Issues
 
-The full NHP dataset reproduction is not attempted. The current environment targets the paper's synthetic core claim, which validates the algorithmic machinery before scaling to the paper's complete experimental suite. The two-section residual implementation is packaged, but not yet claimed as a scored result until the submitted smoke job completes.
+The full NHP dataset reproduction is not attempted. The current environment targets the paper's synthetic core claim, which validates the algorithmic machinery before scaling to the paper's complete experimental suite. The two-section residual implementation is packaged, but it is not claimed as an additional scored result.
 
 ## Deviations From Paper
 

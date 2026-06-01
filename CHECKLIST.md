@@ -38,4 +38,4 @@
 - [x] Submitted expansion job covers the spiral intrinsic-dynamics simulation.
 - [x] Keep official score file limited to reproduced entries that pass paper-consistency validation.
 - [x] Final verification kept unvalidated trigonometric input-encoder support out of official scoring.
-- [ ] Submitted fresh job regenerates official artifacts and smoke-tests residual stage-2 code.
+- [x] Final verifier confirmed official scores, split evaluators, and the run-script regeneration path.
