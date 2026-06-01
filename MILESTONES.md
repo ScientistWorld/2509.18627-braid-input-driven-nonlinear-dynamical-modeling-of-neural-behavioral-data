@@ -19,3 +19,8 @@
 - Job `320cd5db-db4` completed successfully and passed `python validate.py --compare` in the compute container.
 - Added the spiral intrinsic-dynamics setting: BRAID recovered the intrinsic transition substantially better than the no-input DPAD baseline while also improving behavior and neural forecasts.
 - Added the linear BRAID baseline to the official trigonometric behavior score file.
+
+### [2026-06-01 05:58] - core_claim_plus
+- Job `5cdd5b86-9e9` regenerated `scoring/scores.json` with the already-trained component diagnostics included.
+- Validation passed again in the compute container.
+- Kept the milestone at `core_claim_plus` because the compact component diagnostics are useful but do not match the paper's exact ablation ordering.

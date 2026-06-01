@@ -6,7 +6,7 @@ Implemented a scaled synthetic BRAID reproduction for the paper's trigonometric 
 
 ## Results
 
-Job `cda9eddc-19e` completed the first end-to-end reproduction on CPU. Continuation job `1aebc19a-531` reran the fixed package on GPU and passed `python validate.py --compare` inside the compute container. Expansion job `320cd5db-db4` added the paper's spiral intrinsic-dynamics simulation, the official linear BRAID baseline, and the trained component diagnostics, and also passed validation.
+Job `cda9eddc-19e` completed the first end-to-end reproduction on CPU. Continuation job `1aebc19a-531` reran the fixed package on GPU and passed `python validate.py --compare` inside the compute container. Expansion job `320cd5db-db4` added the paper's spiral intrinsic-dynamics simulation, the official linear BRAID baseline, and the trained component diagnostics, and also passed validation. CPU evaluation job `5cdd5b86-9e9` regenerated `scoring/scores.json` from those artifacts with all scored synthetic diagnostics included, then passed `python validate.py --compare`.
 
 This supports `core_claim_plus` on two synthetic settings: the proposed input-driven nonlinear BRAID model beats no-input and linear baselines on the trigonometric behavior setting, and it beats the no-input baseline on the spiral intrinsic-dynamics setting.
 
@@ -22,7 +22,7 @@ On the spiral intrinsic-dynamics setting, BRAID reproduced the paper's qualitati
 - Behavior CC h1: BRAID 0.9292, DPAD 0.8202.
 - Neural CC h1: BRAID 0.7888, DPAD 0.2196.
 
-The reproduced BRAID behavior decoding is close to or better than the paper's synthetic values. Neural CC is lower than the paper's trigonometric Table 2 value in the compact one-system run, so the reproduction emphasizes the primary behavior and intrinsic-dynamics claims rather than exact neural readout matching.
+The reproduced BRAID behavior decoding is close to or better than the paper's synthetic values. Neural CC is lower than the paper's trigonometric Table 2 value in the compact one-system run, and the component diagnostics do not reproduce the paper's exact ablation ordering. They are retained in `scores.json` as diagnostic coverage, while the claimed milestone rests on the main trigonometric and spiral comparisons.
 
 ## Current Milestone
 
@@ -30,7 +30,7 @@ The reproduced BRAID behavior decoding is close to or better than the paper's sy
 
 ## Current Turn Plan
 
-Prepared a CPU-only follow-up evaluation job that exposes already-trained nonlinear-component diagnostics in `scoring/scores.json`. No retraining is needed; this only regenerates the artifact-based score file with the broader method filter.
+Finalized the artifact-based score file and validation output. No further jobs are queued.
 
 ## Remaining
 
