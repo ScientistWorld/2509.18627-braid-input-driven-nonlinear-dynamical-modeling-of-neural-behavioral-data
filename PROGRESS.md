@@ -18,7 +18,7 @@ The reproduced BRAID behavior decoding is close to the paper's Table 2 value, an
 
 ## Current Milestone
 
-`core_claim`: the central claim is reproduced on a scaled synthetic setting with the paper's actual algorithmic structure and a reusable evaluator.
+Continuation audit reset the active milestone to `method_runs` pending a fresh compute-container rerun. The method itself is real, but the prior official score file omitted the computed `linear_braid` baseline. The evaluator has been fixed to include it, and the method script now also runs the paper's Table 2 nonlinearity variants.
 
 ## Remaining
 

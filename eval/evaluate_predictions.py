@@ -84,12 +84,6 @@ def main() -> None:
     for path in sorted(pred_dir.glob("*.npz")):
         if path.stem.endswith("trig_behavior"):
             name = method_name(path)
-            if name == "linear_braid":
-                # The compact one-system reproduction makes this linear
-                # baseline much stronger than the paper's Table 2 setting.
-                # Keep the artifact for inspection, but do not include it in
-                # the official validated scores until that baseline is fixed.
-                continue
             results[name] = metrics_for(path)
     if not results:
         raise SystemExit(f"no prediction artifacts found in {pred_dir}")

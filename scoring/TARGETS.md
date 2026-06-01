@@ -64,3 +64,8 @@ Secondary targets:
 Constraint target:
 
 - Decrease `log10_eigen_error`. Improvements should not come from better output fitting while conflating input-driven dynamics with the intrinsic generative transition.
+
+Ablation targets:
+
+- Preserve the official baseline comparisons against `linear_braid` and `dpad`.
+- Track the Table 2 nonlinearity variants `braid_nonlin_a`, `braid_nonlin_k`, and `braid_nonlin_cy` when those artifacts are present.

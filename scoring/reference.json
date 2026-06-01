@@ -34,6 +34,21 @@
           "behavior_cc_h1": 0.4958,
           "neural_cc_h1": 0.3767
         },
+        "braid_nonlin_a": {
+          "type": "proposed",
+          "behavior_cc_h1": 0.4735,
+          "neural_cc_h1": 0.8127
+        },
+        "braid_nonlin_k": {
+          "type": "proposed",
+          "behavior_cc_h1": 0.7680,
+          "neural_cc_h1": 0.6983
+        },
+        "braid_nonlin_cy": {
+          "type": "proposed",
+          "behavior_cc_h1": 0.4558,
+          "neural_cc_h1": 0.8887
+        },
         "braid": {
           "type": "proposed",
           "behavior_cc_h1": 0.8696,

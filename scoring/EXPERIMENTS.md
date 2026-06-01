@@ -63,4 +63,4 @@ Delete this comment block and fill in your actual experiments below.
 
 This experiment tests whether a method can forecast nonlinear behavior and neural activity in a measured-input dynamical system. It also checks whether the method recovers the intrinsic latent transition rather than absorbing input effects into that transition.
 
-The validated comparison is against a no-input recurrent baseline. The paper also reports a fully linear baseline; the implementation remains callable, but its compact one-system score is excluded from the official scored artifact because it does not match the paper's reported baseline scale.
+The validated comparison includes both the no-input recurrent baseline and the fully linear input-driven baseline from the paper. Additional entries test whether the choice of nonlinear component changes behavior and neural forecasting, matching the paper's nonlinearity ablation.

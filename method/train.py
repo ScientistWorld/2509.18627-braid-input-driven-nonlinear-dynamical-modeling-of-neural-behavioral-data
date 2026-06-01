@@ -22,8 +22,14 @@ def split_arrays(dataset, train_frac=0.70, val_frac=0.15):
 
 
 def config_for_variant(variant: str) -> tuple[NonlinearConfig, bool]:
-    if variant == "braid":
+    if variant in {"braid", "braid_nonlin_cz"}:
         return NonlinearConfig(behavior_decoder=True), True
+    if variant == "braid_nonlin_a":
+        return NonlinearConfig(recursion=True), True
+    if variant == "braid_nonlin_k":
+        return NonlinearConfig(encoder=True), True
+    if variant == "braid_nonlin_cy":
+        return NonlinearConfig(neural_decoder=True), True
     if variant == "linear_braid":
         return NonlinearConfig(behavior_decoder=False), True
     if variant == "dpad":
@@ -104,7 +110,19 @@ def run(args: argparse.Namespace) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--variant", choices=["braid", "linear_braid", "dpad"], default="braid")
+    parser.add_argument(
+        "--variant",
+        choices=[
+            "braid",
+            "braid_nonlin_cz",
+            "braid_nonlin_a",
+            "braid_nonlin_k",
+            "braid_nonlin_cy",
+            "linear_braid",
+            "dpad",
+        ],
+        default="braid",
+    )
     parser.add_argument("--simulation", choices=["trig_behavior", "trig_input", "spiral"], default="trig_behavior")
     parser.add_argument("--output-dir", default="checkpoints/braid_synthetic")
     parser.add_argument("--seed", type=int, default=0)

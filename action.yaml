@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: core_claim
-notes: "Re-run the packaged BRAID synthetic reproduction and evaluator in the compute container to record the core-claim artifact."
+milestone: method_runs
+notes: "Run the fixed packaged BRAID reproduction with linear_braid included in official scores and Table 2 nonlinearity variants added."
