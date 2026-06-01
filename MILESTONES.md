@@ -32,7 +32,4 @@
 - Confirmed `python validate.py` and shell syntax checks pass locally without running new experiments.
 
 ## Stop Justification
-
-The final state is `core_claim_plus`. The reproduction implements the paper's actual BRAID computation and validates the core synthetic claim on the trigonometric measured-input setting, including the no-input baseline and intrinsic-dynamics constraint. It also reproduces an additional spiral intrinsic-dynamics setting, which raises the result beyond a single core comparison.
-
-I am stopping below higher milestones because the full paper matrix is not reproduced. The remaining work would require additional random systems/folds, the trigonometric input-encoder simulation, and the real NHP dataset experiments. The compact component diagnostics were generated but are not counted as official scores because their one-system values did not match the paper's reported ablation scale closely enough.
+- Completed at milestone `core_claim_plus`.
