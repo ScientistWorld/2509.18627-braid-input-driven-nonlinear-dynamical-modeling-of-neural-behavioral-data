@@ -6,7 +6,7 @@ Implemented a scaled synthetic BRAID reproduction for the paper's trigonometric 
 
 ## Results
 
-Job `cda9eddc-19e` completed the end-to-end reproduction on CPU and wrote `scoring/scores.json`, proving that the method and evaluator run end-to-end.
+Job `cda9eddc-19e` completed the end-to-end reproduction on CPU and wrote `scoring/scores.json`, proving that the method and evaluator run end-to-end. This supports `core_claim` on the paper's synthetic trigonometric-behavior setting: the proposed input-driven nonlinear BRAID model beats a no-input nonlinear DPAD-style ablation on the primary behavior forecasting metric and on the intrinsic-dynamics constraint metric.
 
 On the synthetic trigonometric-behavior setting, the proposed BRAID variant outperformed the validated no-input DPAD baseline:
 
@@ -15,6 +15,10 @@ On the synthetic trigonometric-behavior setting, the proposed BRAID variant outp
 - log10 eigenvalue error: BRAID 0.1892, DPAD 0.3449, where lower is better.
 
 The reproduced BRAID behavior decoding is close to the paper's Table 2 value, and the reproduced DPAD primary metric is also on the paper's scale. The compact linear BRAID baseline produced an inconsistent scaled result, so it is kept callable for inspection but excluded from the official scored artifact until that comparison is fixed.
+
+## Current Milestone
+
+`core_claim`: the central claim is reproduced on a scaled synthetic setting with the paper's actual algorithmic structure and a reusable evaluator.
 
 ## Remaining
 

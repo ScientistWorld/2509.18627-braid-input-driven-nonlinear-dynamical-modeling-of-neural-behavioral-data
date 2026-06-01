@@ -1,45 +1,37 @@
 # Reproduction Checklist
 
-Check off items as you complete them. Order doesn't matter — work however makes sense for this paper.
-
 ## Briefing
-- [x] `briefing/problem.md` (method-agnostic)
-- [x] `briefing/evaluation.md` (method-agnostic)
-- [x] `briefing/method.md`
-- [x] `briefing/overview.md`
-
-## Scoring
-- [x] `scoring/reference.json` — paper's reported numbers
-- [x] Workspace validated via `python validate.py`
-- [x] `scoring/scores.json` — reproduced numbers (must match reference.json experiment/metric structure)
-- [x] `scoring/EXPERIMENTS.md` — high-level purpose of each experiment in `scores.json` (do not edit until wrap up)
-- [x] `scoring/TARGETS.md` — primary, constraint, and ablation targets (do not edit until wrap up)
-- [x] `scoring/CONSTRAINTS.md` — what a scientist must hold fixed (do not edit until wrap up)
-- [x] `scoring/DIRECTION.md` — research direction scope for scientist (do not edit until wrap up)
+- [x] Read paper and identify core BRAID algorithm and evaluation claim.
+- [x] `briefing/problem.md` method-agnostic problem definition.
+- [x] `briefing/evaluation.md` method-agnostic evaluation protocol.
+- [x] `briefing/method.md` paper method summary.
+- [x] `briefing/overview.md` short summary.
 
 ## Code
-- [x] Evaluation code in `eval/`
-- [x] Method implementation in `method/`
-- [x] Baseline implementation in `baseline/` (if applicable)
+- [x] Synthetic input-driven neural-behavioral data generator in `data/`.
+- [x] BRAID predictor/generative recurrent model and staged training in `method/`.
+- [x] No-input DPAD-style ablation baseline callable through `scripts/baseline.sh`.
+- [x] Reusable evaluator in `eval/` that reads method prediction artifacts.
 
-## Scripts
-- [x] `scripts/evaluate.sh`
-- [x] `scripts/reproduce.sh`
-- [x] `scripts/download.sh` (idempotent, size comment at top)
-- [x] `scripts/baseline.sh` (if applicable)
+## Scoring
+- [x] `scoring/reference.json` with paper-reported core synthetic metrics.
+- [x] `scoring/scores.json` with reproduced core synthetic results.
+- [x] `scoring/EXPERIMENTS.md` high-level experiment purpose.
+- [x] `scoring/TARGETS.md` primary and constraint targets.
+- [x] `scoring/CONSTRAINTS.md` benchmark constraints.
+- [x] `scoring/DIRECTION.md` research direction scope.
 
-## Environment
-- [x] `environment/container.def` + `environment/setup.sh`
+## Scripts and Environment
+- [x] `scripts/evaluate.sh`.
+- [x] `scripts/reproduce.sh`.
+- [x] `scripts/download.sh`.
+- [x] `scripts/baseline.sh`.
+- [x] `scripts/method.sh`.
+- [x] `environment/container.def` and `environment/setup.sh`.
 
-## Data
-- [x] Dataset acquired (shared dir or `data/`)
-- [x] Pretrained models downloaded if needed
-
-## Milestones
-- [x] `method_runs` — executes end-to-end without errors
-- [x] `core_claim` — minimum experiment supports central claim
-- [ ] `core_claim_plus` — additional settings
-- [ ] `secondary_claims`
-- [ ] `majority`
-- [ ] `near_complete`
-- [ ] `full`
+## Validation
+- [x] Packaged pipeline runs end-to-end.
+- [x] `python validate.py --compare` passes.
+- [x] `method_runs` reached.
+- [x] `core_claim` reached on the synthetic trigonometric behavior setting.
+- [ ] Expand to additional synthetic settings or NHP dataset experiments.
