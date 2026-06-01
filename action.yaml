@@ -2,4 +2,5 @@
 action: done
 gpus: 0
 test: false
-notes: "Deterministic row-hash split; 136 train metrics and 136 test metrics; method sets match, no nulls, max train/test gaps 0.054 trig and 0.125 spiral; added split score audit."
+milestone: core_claim_plus
+notes: "Validated core_claim_plus: BRAID beats DPAD on trig behavior forecasting and reproduces low spiral intrinsic-transition error; split scores audited with 136 train and 136 test metrics."
