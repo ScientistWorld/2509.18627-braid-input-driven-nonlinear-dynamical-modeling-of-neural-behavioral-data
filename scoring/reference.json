@@ -6,9 +6,21 @@
       "primary_metric": "behavior_cc_h1",
       "metrics": {
         "behavior_cc_h1": {"higher_is_better": true, "coefficient": 1.0},
+        "behavior_cc_h8": {"higher_is_better": true, "coefficient": 0.4},
+        "behavior_cc_h16": {"higher_is_better": true, "coefficient": 0.3},
+        "behavior_r2_h1": {"higher_is_better": true, "coefficient": 0.4},
+        "behavior_r2_h4": {"higher_is_better": true, "coefficient": 0.3},
+        "behavior_r2_h8": {"higher_is_better": true, "coefficient": 0.2},
+        "behavior_r2_h16": {"higher_is_better": true, "coefficient": 0.15},
         "neural_cc_h1": {"higher_is_better": true, "coefficient": 0.5},
         "behavior_cc_h4": {"higher_is_better": true, "coefficient": 0.7},
         "neural_cc_h4": {"higher_is_better": true, "coefficient": 0.3},
+        "neural_cc_h8": {"higher_is_better": true, "coefficient": 0.2},
+        "neural_cc_h16": {"higher_is_better": true, "coefficient": 0.15},
+        "neural_r2_h1": {"higher_is_better": true, "coefficient": 0.2},
+        "neural_r2_h4": {"higher_is_better": true, "coefficient": 0.15},
+        "neural_r2_h8": {"higher_is_better": true, "coefficient": 0.1},
+        "neural_r2_h16": {"higher_is_better": true, "coefficient": 0.08},
         "log10_eigen_error": {"higher_is_better": false, "coefficient": -0.5}
       },
       "results": {

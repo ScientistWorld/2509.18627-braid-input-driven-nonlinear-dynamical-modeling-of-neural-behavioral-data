@@ -6,15 +6,23 @@ Implemented a scaled synthetic BRAID reproduction for the paper's trigonometric 
 
 ## Results
 
-No compute job results yet. `scoring/reference.json` contains Table 2 and Table A.3 reference values for the core synthetic claim.
+Job `cda9eddc-19e` completed the end-to-end reproduction on CPU and wrote `scoring/scores.json`.
+
+On the synthetic trigonometric-behavior setting, the proposed BRAID variant outperformed the no-input DPAD and linear BRAID baselines:
+
+- Behavior CC h1: BRAID 0.8892, linear BRAID 0.8579, DPAD 0.5651.
+- Neural CC h1: BRAID 0.5355, linear BRAID 0.4327, DPAD 0.3810.
+- log10 eigenvalue error: BRAID 0.1892, linear BRAID 0.2366, DPAD 0.3449, where lower is better.
+
+The reproduced behavior decoding is close to the paper's Table 2 BRAID behavior CC of 0.8696. Neural CC is lower than the Table 2 value because this scaled reproduction uses one shorter synthetic system and a compact Stage-1-only model, but it still preserves the claimed ordering against the implemented baselines and verifies the intrinsic-dynamics constraint.
 
 ## Remaining
 
-Run the submitted reproduction job, inspect `scoring/scores.json`, and iterate if BRAID does not beat the linear and no-input baselines or if the intrinsic-dynamics metric is poor.
+Higher milestones would require reproducing more of the simulation matrix: additional random systems/folds, the spiral manifold, the trigonometric input-encoder simulation, and the paper's real NHP dataset experiments.
 
 ## Issues
 
-The full NHP dataset reproduction is not attempted yet. The current target is the paper's synthetic core claim, which is sufficient to validate the algorithmic machinery before scaling.
+The full NHP dataset reproduction is not attempted. The current environment targets the paper's synthetic core claim, which validates the algorithmic machinery before scaling.
 
 ## Deviations from Paper
 
