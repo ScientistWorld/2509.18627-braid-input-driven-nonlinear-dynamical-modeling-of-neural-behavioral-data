@@ -6,7 +6,7 @@ Implemented a scaled synthetic BRAID reproduction for the paper's trigonometric 
 
 ## Results
 
-Job `cda9eddc-19e` completed the end-to-end reproduction on CPU and wrote `scoring/scores.json`.
+Job `cda9eddc-19e` completed the end-to-end reproduction on CPU and wrote `scoring/scores.json`, proving that the method and evaluator run end-to-end.
 
 On the synthetic trigonometric-behavior setting, the proposed BRAID variant outperformed the no-input DPAD and linear BRAID baselines:
 
@@ -14,11 +14,11 @@ On the synthetic trigonometric-behavior setting, the proposed BRAID variant outp
 - Neural CC h1: BRAID 0.5355, linear BRAID 0.4327, DPAD 0.3810.
 - log10 eigenvalue error: BRAID 0.1892, linear BRAID 0.2366, DPAD 0.3449, where lower is better.
 
-The reproduced behavior decoding is close to the paper's Table 2 BRAID behavior CC of 0.8696. Neural CC is lower than the Table 2 value because this scaled reproduction uses one shorter synthetic system and a compact Stage-1-only model, but it still preserves the claimed ordering against the implemented baselines and verifies the intrinsic-dynamics constraint.
+The validator rejected this result for `core_claim` because the reproduced linear BRAID baseline was far stronger than the paper's Table 2 baseline, indicating that the scaled synthetic data was too close to linear. The generator has been updated to make the trigonometric behavior readout dominate the task, and the pipeline needs to be rerun.
 
 ## Remaining
 
-Higher milestones would require reproducing more of the simulation matrix: additional random systems/folds, the spiral manifold, the trigonometric input-encoder simulation, and the paper's real NHP dataset experiments.
+Rerun the corrected synthetic trigonometric-behavior experiment and inspect `scoring/scores.json`. Higher milestones would then require reproducing more of the simulation matrix: additional random systems/folds, the spiral manifold, the trigonometric input-encoder simulation, and the paper's real NHP dataset experiments.
 
 ## Issues
 

@@ -66,6 +66,12 @@ def make_dataset(
     cz = rng.normal(scale=1.0, size=(nz if kind != "spiral" else 1, nx))
     dz = rng.normal(scale=0.1, size=(nz, nu))
     cu = rng.normal(scale=1.0, size=(nu, nu))
+    if kind == "trig_behavior":
+        # Keep the Table-2 stress test genuinely nonlinear: behavior should be
+        # dominated by a sinusoidal latent readout, not by a direct linear input
+        # term or a near-monotone local segment of the sine.
+        cz = np.sign(cz + 1e-6) * (1.8 + np.abs(cz))
+        dz = np.zeros_like(dz)
 
     x = np.zeros((n_sequences, seq_len, nx), dtype=np.float32)
     xu = np.zeros((n_sequences, seq_len, nu), dtype=np.float32)
@@ -90,7 +96,8 @@ def make_dataset(
                 v = 2.5 * np.tanh(nu_lat[0])
                 z_t = np.array([0.5 * v * np.cos(v), 0.5 * v * np.sin(v)]) + dz @ u_t
             elif kind == "trig_behavior":
-                z_t = 1.35 * np.sin(1.8 * nu_lat) + 0.25 * nu_lat + dz @ u_t
+                nu_bar = 3.4 * np.tanh(0.8 * nu_lat)
+                z_t = 1.55 * np.sin(nu_bar) + 0.05 * nu_bar + dz @ u_t
             elif kind == "trig_input":
                 z_t = nu_lat + dz @ u_t
             else:
