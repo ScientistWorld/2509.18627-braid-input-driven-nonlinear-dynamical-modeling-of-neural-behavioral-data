@@ -7,71 +7,88 @@
       "metrics": {
         "behavior_cc_h1": {
           "higher_is_better": true,
-          "coefficient": 1.0
-        },
-        "behavior_cc_h8": {
-          "higher_is_better": true,
-          "coefficient": 0.4
-        },
-        "behavior_cc_h16": {
-          "higher_is_better": true,
-          "coefficient": 0.3
-        },
-        "behavior_r2_h1": {
-          "higher_is_better": true,
-          "coefficient": 0.4
-        },
-        "behavior_r2_h4": {
-          "higher_is_better": true,
-          "coefficient": 0.3
-        },
-        "behavior_r2_h8": {
-          "higher_is_better": true,
-          "coefficient": 0.2
-        },
-        "behavior_r2_h16": {
-          "higher_is_better": true,
-          "coefficient": 0.15
-        },
-        "neural_cc_h1": {
-          "higher_is_better": true,
-          "coefficient": 0.5
+          "coefficient": 1.0,
+          "description": "One-step behavior forecast correlation."
         },
         "behavior_cc_h4": {
           "higher_is_better": true,
-          "coefficient": 0.7
+          "coefficient": 0.7,
+          "description": "Four-step behavior forecast correlation."
+        },
+        "behavior_cc_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Eight-step behavior forecast correlation."
+        },
+        "behavior_cc_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Sixteen-step behavior forecast correlation."
+        },
+        "behavior_r2_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "One-step behavior forecast coefficient of determination."
+        },
+        "behavior_r2_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Four-step behavior forecast coefficient of determination."
+        },
+        "behavior_r2_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Eight-step behavior forecast coefficient of determination."
+        },
+        "behavior_r2_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.15,
+          "description": "Sixteen-step behavior forecast coefficient of determination."
+        },
+        "neural_cc_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "One-step neural forecast correlation."
         },
         "neural_cc_h4": {
           "higher_is_better": true,
-          "coefficient": 0.3
+          "coefficient": 0.3,
+          "description": "Four-step neural forecast correlation."
         },
         "neural_cc_h8": {
           "higher_is_better": true,
-          "coefficient": 0.2
+          "coefficient": 0.2,
+          "description": "Eight-step neural forecast correlation."
         },
         "neural_cc_h16": {
           "higher_is_better": true,
-          "coefficient": 0.15
+          "coefficient": 0.15,
+          "description": "Sixteen-step neural forecast correlation."
         },
         "neural_r2_h1": {
           "higher_is_better": true,
-          "coefficient": 0.2
+          "coefficient": 0.2,
+          "description": "One-step neural forecast coefficient of determination."
         },
         "neural_r2_h4": {
           "higher_is_better": true,
-          "coefficient": 0.15
+          "coefficient": 0.15,
+          "description": "Four-step neural forecast coefficient of determination."
         },
         "neural_r2_h8": {
           "higher_is_better": true,
-          "coefficient": 0.1
+          "coefficient": 0.1,
+          "description": "Eight-step neural forecast coefficient of determination."
         },
         "neural_r2_h16": {
           "higher_is_better": true,
-          "coefficient": 0.08
+          "coefficient": 0.08,
+          "description": "Sixteen-step neural forecast coefficient of determination."
         },
         "log10_eigen_error": {
           "higher_is_better": false,
-          "coefficient": -0.5
+          "coefficient": -0.5,
+          "description": "Log10 normalized error between recovered and true intrinsic transition eigenvalues."
         }
       },
       "results": {
@@ -114,71 +131,88 @@
       "metrics": {
         "behavior_cc_h1": {
           "higher_is_better": true,
-          "coefficient": 1.0
-        },
-        "behavior_cc_h8": {
-          "higher_is_better": true,
-          "coefficient": 0.4
-        },
-        "behavior_cc_h16": {
-          "higher_is_better": true,
-          "coefficient": 0.3
-        },
-        "behavior_r2_h1": {
-          "higher_is_better": true,
-          "coefficient": 0.4
-        },
-        "behavior_r2_h4": {
-          "higher_is_better": true,
-          "coefficient": 0.3
-        },
-        "behavior_r2_h8": {
-          "higher_is_better": true,
-          "coefficient": 0.2
-        },
-        "behavior_r2_h16": {
-          "higher_is_better": true,
-          "coefficient": 0.15
-        },
-        "neural_cc_h1": {
-          "higher_is_better": true,
-          "coefficient": 0.5
+          "coefficient": 1.0,
+          "description": "One-step behavior forecast correlation."
         },
         "behavior_cc_h4": {
           "higher_is_better": true,
-          "coefficient": 0.7
+          "coefficient": 0.7,
+          "description": "Four-step behavior forecast correlation."
+        },
+        "behavior_cc_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Eight-step behavior forecast correlation."
+        },
+        "behavior_cc_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Sixteen-step behavior forecast correlation."
+        },
+        "behavior_r2_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "One-step behavior forecast coefficient of determination."
+        },
+        "behavior_r2_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Four-step behavior forecast coefficient of determination."
+        },
+        "behavior_r2_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Eight-step behavior forecast coefficient of determination."
+        },
+        "behavior_r2_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.15,
+          "description": "Sixteen-step behavior forecast coefficient of determination."
+        },
+        "neural_cc_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "One-step neural forecast correlation."
         },
         "neural_cc_h4": {
           "higher_is_better": true,
-          "coefficient": 0.3
+          "coefficient": 0.3,
+          "description": "Four-step neural forecast correlation."
         },
         "neural_cc_h8": {
           "higher_is_better": true,
-          "coefficient": 0.2
+          "coefficient": 0.2,
+          "description": "Eight-step neural forecast correlation."
         },
         "neural_cc_h16": {
           "higher_is_better": true,
-          "coefficient": 0.15
+          "coefficient": 0.15,
+          "description": "Sixteen-step neural forecast correlation."
         },
         "neural_r2_h1": {
           "higher_is_better": true,
-          "coefficient": 0.2
+          "coefficient": 0.2,
+          "description": "One-step neural forecast coefficient of determination."
         },
         "neural_r2_h4": {
           "higher_is_better": true,
-          "coefficient": 0.15
+          "coefficient": 0.15,
+          "description": "Four-step neural forecast coefficient of determination."
         },
         "neural_r2_h8": {
           "higher_is_better": true,
-          "coefficient": 0.1
+          "coefficient": 0.1,
+          "description": "Eight-step neural forecast coefficient of determination."
         },
         "neural_r2_h16": {
           "higher_is_better": true,
-          "coefficient": 0.08
+          "coefficient": 0.08,
+          "description": "Sixteen-step neural forecast coefficient of determination."
         },
         "log10_eigen_error": {
           "higher_is_better": false,
-          "coefficient": -0.5
+          "coefficient": -0.5,
+          "description": "Log10 normalized error between recovered and true intrinsic transition eigenvalues."
         }
       },
       "results": {
