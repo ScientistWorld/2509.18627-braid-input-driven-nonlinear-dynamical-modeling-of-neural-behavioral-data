@@ -20,4 +20,4 @@
 - Caveat: the scaled one-system eigenvalue error remains weaker than the paper's averaged result, so this is a compact core-claim reproduction rather than a full simulation sweep.
 
 ## Stop Justification
-- Stopping at `core_claim`. The packaged environment is usable, validated in the compute container, and includes the fixed official BRAID-vs-DPAD baseline scoring. Higher milestones would require a broader multi-seed/multi-setting simulation sweep or the real NHP dataset reproduction.
+- Completed at milestone `core_claim`.
