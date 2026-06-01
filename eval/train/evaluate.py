@@ -143,6 +143,24 @@ def simulation_name(path: Path) -> str | None:
     return None
 
 
+def load_expected_methods(path: Path | None) -> dict[str, set[str]]:
+    if path is None or not path.is_file():
+        return {}
+    with path.open() as f:
+        scores = json.load(f)
+    experiments = scores.get("experiments", scores)
+    expected: dict[str, set[str]] = {}
+    for exp_name, exp_data in experiments.items():
+        if exp_name.startswith("_") or not isinstance(exp_data, dict):
+            continue
+        results = exp_data.get("results", exp_data)
+        if isinstance(results, dict):
+            expected[exp_name] = {
+                name for name in results.keys() if not str(name).startswith("_")
+            }
+    return expected
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pred-dir", default="checkpoints/braid_synthetic")
@@ -152,9 +170,15 @@ def main() -> None:
         default="all",
         help="Experiment to evaluate, or 'all' to group artifacts by simulation suffix.",
     )
+    parser.add_argument(
+        "--method-list",
+        default="scoring/scores.json",
+        help="Optional scores file whose method keys define the official train slice.",
+    )
     args = parser.parse_args()
 
     pred_dir = Path(args.pred_dir)
+    expected = load_expected_methods(Path(args.method_list) if args.method_list else None)
     experiments: dict[str, dict[str, dict[str, float]]] = {}
     for path in sorted(pred_dir.glob("*.npz")):
         sim = simulation_name(path)
@@ -163,7 +187,20 @@ def main() -> None:
         exp_name = SIMULATION_TO_EXPERIMENT[sim]
         if args.experiment != "all" and args.experiment != exp_name:
             continue
-        experiments.setdefault(exp_name, {})[method_name(path)] = metrics_for(path)
+        name = method_name(path)
+        if expected and name not in expected.get(exp_name, set()):
+            continue
+        experiments.setdefault(exp_name, {})[name] = metrics_for(path)
+
+    if expected:
+        for exp_name, methods in expected.items():
+            if args.experiment != "all" and args.experiment != exp_name:
+                continue
+            missing = sorted(methods - set(experiments.get(exp_name, {})))
+            if missing:
+                raise SystemExit(
+                    f"missing train prediction artifacts for {exp_name}: {missing}"
+                )
 
     if not experiments:
         raise SystemExit(f"no prediction artifacts found in {pred_dir}")

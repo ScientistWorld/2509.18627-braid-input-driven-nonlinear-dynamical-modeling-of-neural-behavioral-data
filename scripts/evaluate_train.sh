@@ -12,4 +12,5 @@ pred_dir="${1:-checkpoints/braid_synthetic}"
 python eval/train/evaluate.py \
   --pred-dir "$pred_dir" \
   --output scoring/scores_train.json \
-  --experiment all
+  --experiment all \
+  --method-list scoring/scores.json

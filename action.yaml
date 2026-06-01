@@ -3,4 +3,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Validated core_claim_plus: BRAID beats DPAD on trig behavior forecasting and reproduces low spiral intrinsic-transition error; split scores audited with 136 train and 136 test metrics."
+notes: "Validated core_claim_plus after filtering split scores to official reproduced methods; 51 train and 51 test metrics pass audit and validate.py --compare."
