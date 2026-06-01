@@ -159,7 +159,7 @@ The core claim requires BRAID to improve behavior forecasting over linear BRAID 
 
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: method_runs**
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Completed at milestone `method_runs`.

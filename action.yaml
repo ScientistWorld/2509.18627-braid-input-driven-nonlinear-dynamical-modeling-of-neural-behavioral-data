@@ -1,6 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-milestone: core_claim
-notes: "Validation passes after removing the known-inconsistent scaled linear baseline from official scores. The scored reproduction covers BRAID and DPAD on the synthetic trig-behavior task, with BRAID matching the paper's behavior scale and improving behavior, neural, and eigenvalue metrics over DPAD."
+action: pending
+gpus: 1
+test: false
+milestone: method_runs
+notes: ""
