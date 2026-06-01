@@ -1,3 +1,23 @@
+# Overview
+
+- **Paper ID:** <!-- e.g. 1706.03762 -->
+- **Title:** <!-- e.g. Attention Is All You Need -->
+- **Domain:** <!-- e.g. Computer Vision / Object Detection -->
+- **TL;DR:** <!-- One sentence: what this paper does and why it matters -->
+
+## Short Summary
+
+<!-- 3-5 sentences covering the problem, approach, and main findings -->
+
+## Key Results
+
+<!-- 2-3 bullet points: main findings or numbers in bullet points -->
+# Overview
+
+BRAID models neural and behavioral time series as an input-driven nonlinear latent dynamical system. Its key distinction is learning both a predictor RNN for state inference from neural activity and measured inputs, and a separate generative RNN for multi-step forecasting using future inputs. The reproduction focuses on the paper's synthetic trigonometric behavior simulation and evaluates behavior forecasting, neural forecasting, and recovery of intrinsic dynamics.
+
+---
+
 # Problem Definition
 
 What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
@@ -15,12 +35,131 @@ Do NOT describe the paper's method or solution here — only the problem itself.
 ## Success Criteria
 
 <!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+# Problem Definition
+
+Given time series of neural activity `y_k`, behavior `z_k`, and measured external inputs `u_k`, learn a latent dynamical model that can forecast future neural and behavioral observations from past neural activity plus current/future measured inputs.
+
+The benchmark uses the paper's synthetic input-driven dynamical systems from Appendix A.4. The central task is to model nonlinear neural-behavioral data without conflating the measured input dynamics with the intrinsic latent transition dynamics.
+
+The primary reproduced setting is the trigonometric behavior simulation. Data are generated from a latent linear intrinsic transition driven by temporally structured external inputs; neural observations are linear in latent state and input; behavior is a sinusoidal nonlinear readout of latent state plus input.
+
+---
+
+# Paper's Method
+
+How the paper approaches the problem, i.e. the paper's core contributions.
+
+## Key Contribution
+
+<!-- What is the paper's main contribution? -->
+
+## Approach
+
+<!-- How does the paper solve the problem? Key ideas, architecture, algorithm. -->
+
+## Main Claims
+
+<!-- What are the paper's central claims? Which are primary vs. secondary? -->
+# Method
+
+BRAID learns an input-driven nonlinear latent dynamical model with two complementary recurrent forms.
+
+The predictor-form RNN updates inferred latent state from neural observations and measured inputs:
+
+```text
+x_{k+1|k} = A(x_{k|k-1}) + K(y_k, u_k)
+```
+
+The generative-form RNN forecasts the latent state without new neural observations, using only future measured inputs:
+
+```text
+x_{k+m|k} = A_fw(x_{k+m-1|k}) + K_fw(u_{k+m-1})
+```
+
+Both forms are trained through multi-step-ahead neural-behavioral MSE losses. Transformations may be linear or one-hidden-layer ReLU MLPs with 64 hidden units.
+
+The reproduction implements BRAID stage 1, which prioritizes behaviorally relevant neural dynamics. Stage 1a learns `A`, `K`, `A_fw`, `K_fw`, and `C_z` from behavior forecasting losses. Stage 1b freezes those dynamics and learns `C_y` from neural forecasting losses. This is sufficient for the paper's low-dimensional synthetic simulations where the state dimension equals the ground-truth behaviorally relevant dimension.
+
+Baselines are linear BRAID, which keeps the same staged predictor/generative structure but uses linear maps, and a DPAD-style no-input model, which removes measured inputs from the recurrent encoders and decoders.
+
+---
+
+# Evaluation
+
+How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocal for other scientists trying to solve the same problem, where they should not see this paper's solution.
+
+## Metrics
+
+<!-- What metrics are used? How are they computed? What does higher/lower mean? -->
+
+## Baselines and Targets
+
+<!-- What performance levels exist as reference points? Include the paper's reported numbers as targets, and any standard baselines. A scientist agent should know what "good" looks like. -->
+
+## Evaluation Protocol
+
+<!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
+# Evaluation
+
+Evaluation is method-agnostic. A method writes prediction artifacts under `checkpoints/braid_synthetic/`; `scripts/evaluate.sh` reads those artifacts and writes `scoring/scores.json`.
+
+Metrics:
+
+- `behavior_cc_h*`: Pearson correlation coefficient between predicted and true behavior at the specified forecast horizon, averaged across behavior dimensions.
+- `neural_cc_h*`: Pearson correlation coefficient between predicted and true neural activity at the specified forecast horizon, averaged across neural dimensions.
+- `behavior_r2_h*` and `neural_r2_h*`: coefficient of determination for the same predictions.
+- `log10_eigen_error`: log10 normalized error between true and learned intrinsic generative transition eigenvalues for simulations with linear intrinsic `A_fw`.
+
+The core claim requires BRAID to improve behavior forecasting over linear BRAID and no-input DPAD-style baselines while maintaining a lower intrinsic-dynamics eigenvalue error.
+
+---
+
+# Reproduction Log
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 15m | **GPU**: 0.0h
+
+<details>
+<summary>Progress Log</summary>
+
+<!-- Write your progress here -->
+
+</details>
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 6m | **GPU**: 0.0h
+- **Jobs**: 1 total (1 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-01 04:15] - none
+- Read the BRAID paper and identified the core reproducible claim.
+- Implemented a scaled synthetic BRAID pipeline; no compute job has completed yet, so no higher milestone is claimed.
+
+### [2026-06-01 04:22] - core_claim
+- Completed job `cda9eddc-19e`, running linear BRAID, no-input DPAD, and BRAID on the synthetic trigonometric-behavior system.
+- BRAID achieved higher behavior CC, higher neural CC, and lower eigenvalue error than both implemented baselines in `scoring/scores.json`.
+- The environment now demonstrates the central claim on a scaled synthetic setting: modeling inputs and nonlinear behavior while learning a separate generative transition improves forecasting and intrinsic-dynamics recovery.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: none**
+**Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Completed at milestone `core_claim`.
