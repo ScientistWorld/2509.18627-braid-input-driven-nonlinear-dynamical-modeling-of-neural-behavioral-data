@@ -1,6 +1,5 @@
-# Final verification completed.
-action: done
+action: submit
 gpus: 0
-test: false
+test: true
 milestone: core_claim_plus
-notes: "Verified the core_claim_plus gym, cleaned method-agnostic documentation, and removed unvalidated expansion wiring from the final action path."
+notes: "Regenerate official BRAID synthetic artifacts from scratch, evaluate train/test splits, audit scores, and smoke-test the residual stage-2 BRAID implementation."

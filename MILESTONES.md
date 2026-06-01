@@ -36,5 +36,11 @@
 - Final verification preserved the validated `core_claim_plus` scope and removed unvalidated input-encoder expansion wiring from the official run path.
 - Cleaned method-agnostic documentation and confirmed the gym remains centered on the two scored synthetic experiments.
 
+### [2026-06-01 06:54] - core_claim_plus
+
+- Added the paper's second residual BRAID section to the method code for higher-dimensional models.
+- Updated the official run script to regenerate scored artifacts from scratch and smoke-test the residual stage outside official scoring.
+- Kept the claimed milestone at `core_claim_plus` pending the new compute-container smoke/reproduction job.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Not stopping this turn; submitting a fresh package smoke/reproduction job.

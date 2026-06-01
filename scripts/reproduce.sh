@@ -21,6 +21,6 @@ cd /home/user
 rm -rf checkpoints/braid_synthetic
 mkdir -p checkpoints/braid_synthetic
 
-bash scripts/baseline.sh all
+bash scripts/baseline.sh dpad
 bash scripts/method.sh
 bash scripts/evaluate.sh checkpoints/braid_synthetic

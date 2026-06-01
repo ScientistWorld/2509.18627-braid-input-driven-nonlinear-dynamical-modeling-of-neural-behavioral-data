@@ -3,7 +3,8 @@
 This module implements the paper's core computation: a predictor-form RNN
 driven by neural observations and measured inputs, a separate generative-form
 RNN used for multi-step forecasting with future inputs, and staged behavior-
-first training followed by a neural readout fit.
+first training followed by a neural readout fit. It also includes the paper's
+second residual section for higher-dimensional BRAID models.
 """
 
 from __future__ import annotations
@@ -122,6 +123,105 @@ class BraidStage1(nn.Module):
         return self.A_fw.linear_weight()
 
 
+class BraidTwoStage(nn.Module):
+    """Two-section BRAID with residual neural dynamics.
+
+    The first section is a trained ``BraidStage1`` that captures behaviorally
+    relevant dynamics. The second section implements the paper's stage 2:
+    a residual predictor/generative RNN whose encoder receives neural data,
+    measured input, and the first-section state. Predictions are sums of the
+    first-section and residual readouts, matching Appendix A.1.1-A.1.2.
+    """
+
+    def __init__(
+        self,
+        stage1: BraidStage1,
+        y_dim: int,
+        z_dim: int,
+        u_dim: int,
+        x2_dim: int,
+        config: NonlinearConfig,
+        use_input: bool = True,
+    ):
+        super().__init__()
+        if x2_dim <= 0:
+            raise ValueError("x2_dim must be positive for BraidTwoStage")
+        self.stage1 = stage1
+        self.use_input = use_input
+        self.u_dim = u_dim if use_input else 0
+        self.x2_dim = x2_dim
+        self.A2 = Map(x2_dim, x2_dim, config.recursion)
+        self.A2_fw = Map(x2_dim, x2_dim, config.recursion)
+        self.K2 = Map(y_dim + self.u_dim + stage1.x_dim, x2_dim, config.encoder)
+        self.K2_fw = Map(self.u_dim + stage1.x_dim, x2_dim, config.encoder)
+        self.Cy2 = Map(x2_dim + self.u_dim, y_dim, config.neural_decoder)
+        self.Cz2 = Map(x2_dim + self.u_dim, z_dim, config.behavior_decoder)
+
+    def _maybe_u(self, u: torch.Tensor) -> torch.Tensor:
+        if self.use_input:
+            return u
+        return u.new_zeros((*u.shape[:-1], 0))
+
+    def forecast_states(
+        self, y: torch.Tensor, u: torch.Tensor, horizons: Iterable[int]
+    ) -> Dict[int, Tuple[torch.Tensor, torch.Tensor]]:
+        horizons = sorted(set(int(h) for h in horizons))
+        max_h = max(horizons)
+        batch, steps, _ = y.shape
+        uu = self._maybe_u(u)
+        x1 = y.new_zeros(batch, self.stage1.x_dim)
+        x2 = y.new_zeros(batch, self.x2_dim)
+        out = {h: [] for h in horizons}
+        for t in range(steps - max_h):
+            x1_next = self.stage1.A(x1) + self.stage1.K(torch.cat([y[:, t], uu[:, t]], dim=-1))
+            x2_next = self.A2(x2) + self.K2(torch.cat([y[:, t], uu[:, t], x1], dim=-1))
+
+            x1f, x2f = x1_next, x2_next
+            if 1 in out:
+                out[1].append((x1f, x2f))
+            for h in range(2, max_h + 1):
+                x1_prev = x1f
+                x1f = self.stage1.A_fw(x1f) + self.stage1.K_fw(uu[:, t + h - 1])
+                x2f = self.A2_fw(x2f) + self.K2_fw(torch.cat([uu[:, t + h - 1], x1_prev], dim=-1))
+                if h in out:
+                    out[h].append((x1f, x2f))
+
+            x1, x2 = x1_next, x2_next
+
+        stacked: Dict[int, Tuple[torch.Tensor, torch.Tensor]] = {}
+        for h, vals in out.items():
+            x1_vals, x2_vals = zip(*vals)
+            stacked[h] = (torch.stack(x1_vals, dim=1), torch.stack(x2_vals, dim=1))
+        return stacked
+
+    def decode_z(self, x1: torch.Tensor, x2: torch.Tensor, u: torch.Tensor) -> torch.Tensor:
+        uu = self._maybe_u(u)
+        return self.stage1.decode_z(x1, u) + self.Cz2(torch.cat([x2, uu], dim=-1))
+
+    def decode_y(self, x1: torch.Tensor, x2: torch.Tensor, u: torch.Tensor) -> torch.Tensor:
+        uu = self._maybe_u(u)
+        return self.stage1.decode_y(x1, u) + self.Cy2(torch.cat([x2, uu], dim=-1))
+
+    def forward(self, y: torch.Tensor, z: torch.Tensor, u: torch.Tensor, horizons: Iterable[int], target: str) -> torch.Tensor:
+        states = self.forecast_states(y, u, horizons)
+        losses = []
+        for h, (x1h, x2h) in states.items():
+            uh = u[:, h : h + x1h.shape[1]]
+            if target == "z":
+                pred = self.decode_z(x1h, x2h, uh)
+                truth = z[:, h : h + x1h.shape[1]]
+            elif target == "y":
+                pred = self.decode_y(x1h, x2h, uh)
+                truth = y[:, h : h + x1h.shape[1]]
+            else:
+                raise ValueError(target)
+            losses.append(torch.mean((pred - truth) ** 2))
+        return torch.stack(losses).mean()
+
+    def learned_A_fw(self) -> torch.Tensor | None:
+        return self.stage1.learned_A_fw()
+
+
 def _loader(y, z, u, batch_size: int, shuffle: bool) -> DataLoader:
     ds = TensorDataset(torch.as_tensor(y), torch.as_tensor(z), torch.as_tensor(u))
     return DataLoader(ds, batch_size=batch_size, shuffle=shuffle, drop_last=False)
@@ -193,4 +293,21 @@ def predict(model: BraidStage1, y, z, u, horizons: Iterable[int], device: torch.
             result[f"y_pred_h{h}"] = model.decode_y(xh, uh).cpu()
             result[f"z_true_h{h}"] = zt[:, h : h + xh.shape[1]].cpu()
             result[f"y_true_h{h}"] = yt[:, h : h + xh.shape[1]].cpu()
+    return result
+
+
+def predict_two_stage(model: BraidTwoStage, y, z, u, horizons: Iterable[int], device: torch.device) -> Dict[str, torch.Tensor]:
+    model.eval()
+    yt = torch.as_tensor(y, device=device)
+    zt = torch.as_tensor(z, device=device)
+    ut = torch.as_tensor(u, device=device)
+    with torch.no_grad():
+        states = model.forecast_states(yt, ut, horizons)
+        result = {}
+        for h, (x1h, x2h) in states.items():
+            uh = ut[:, h : h + x1h.shape[1]]
+            result[f"z_pred_h{h}"] = model.decode_z(x1h, x2h, uh).cpu()
+            result[f"y_pred_h{h}"] = model.decode_y(x1h, x2h, uh).cpu()
+            result[f"z_true_h{h}"] = zt[:, h : h + x1h.shape[1]].cpu()
+            result[f"y_true_h{h}"] = yt[:, h : h + x1h.shape[1]].cpu()
     return result

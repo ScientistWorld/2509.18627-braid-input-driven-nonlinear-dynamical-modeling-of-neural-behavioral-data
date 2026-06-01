@@ -18,9 +18,9 @@ The workspace started final verification at `core_claim_plus`. The reproduced re
 - Re-ran lightweight validation: shell syntax checks, Python compilation, `python validate.py --compare`, method-agnostic leakage grep, and shared-path grep.
 
 ## Final Judgment
-The workspace is ready to serve as a research gym for the reproduced synthetic scope. Improve-mode agents can build on the implemented method and scores; from-scratch agents can use the method-agnostic problem, data, evaluation, targets, constraints, and direction without being handed the paper's method.
+The workspace is ready to serve as a research gym for the reproduced synthetic scope. Improve-mode agents can build on the implemented method and scores; from-scratch agents can use the method-agnostic problem, data, evaluation, targets, constraints, and direction without being handed the paper's method. A second residual BRAID section has been added to the method implementation and is queued for smoke testing; it is not counted as an additional scored result until that job finishes.
 
 - Milestone: core_claim_plus
 - Ready for gym use: yes
 - Confidence: medium
-- Key limitation: synthetic stage-1 reproduction only; the full residual stages and original neural population experiments are not reproduced.
+- Key limitation: officially scored results cover synthetic stage-1 settings only; original neural population experiments are not reproduced.

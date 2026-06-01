@@ -10,6 +10,7 @@
 ## Code
 - [x] Synthetic input-driven neural-behavioral data generator in `data/`.
 - [x] BRAID predictor/generative recurrent model and staged training in `method/`.
+- [x] Residual stage-2 BRAID section implemented for higher-dimensional smoke testing.
 - [x] No-input DPAD-style ablation baseline callable through `scripts/baseline.sh`.
 - [x] Reusable evaluator in `eval/` that reads method prediction artifacts.
 
@@ -37,3 +38,4 @@
 - [x] Submitted expansion job covers the spiral intrinsic-dynamics simulation.
 - [x] Keep official score file limited to reproduced entries that pass paper-consistency validation.
 - [x] Final verification kept unvalidated trigonometric input-encoder support out of official scoring.
+- [ ] Submitted fresh job regenerates official artifacts and smoke-tests residual stage-2 code.
