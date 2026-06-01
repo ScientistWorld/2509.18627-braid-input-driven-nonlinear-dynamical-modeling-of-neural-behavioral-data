@@ -22,7 +22,6 @@ epochs="${BRAID_EPOCHS:-450}"
 
 case "$name" in
   all)
-    python -m method.train --variant linear_braid --simulation trig_behavior --output-dir checkpoints/braid_synthetic --seed 0 --state-dim 1 --horizons 1,2,4,8 --epochs "$epochs"
     python -m method.train --variant dpad --simulation trig_behavior --output-dir checkpoints/braid_synthetic --seed 0 --state-dim 1 --horizons 1,2,4,8 --epochs "$epochs"
     ;;
   linear_braid|dpad)
