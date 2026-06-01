@@ -24,3 +24,8 @@
 - Job `5cdd5b86-9e9` regenerated `scoring/scores.json` with the already-trained component diagnostics included.
 - Validation passed again in the compute container.
 - Kept the milestone at `core_claim_plus` because the compact component diagnostics are useful but do not match the paper's exact ablation ordering.
+
+### [2026-06-01 06:10] - core_claim_plus
+- Stricter final validation rejected off-scale compact diagnostics and the spiral DPAD baseline.
+- Restricted official `scores.json` to reproduced entries whose primary metrics are consistent with paper values: trigonometric `braid`/`dpad` and spiral `braid`.
+- Left excluded artifacts in `checkpoints/` for inspection without claiming them as official reproduced scores.

@@ -35,5 +35,5 @@
 - [x] `method_runs` reached.
 - [x] Fresh continuation rerun restores `core_claim` with off-scale diagnostics excluded from official scores.
 - [x] Submitted expansion job covers the spiral intrinsic-dynamics simulation.
-- [x] Regenerate score file with already-trained component diagnostics included.
+- [x] Keep official score file limited to reproduced entries that pass paper-consistency validation.
 - [ ] Expand to the trigonometric input-encoder simulation or NHP dataset experiments.

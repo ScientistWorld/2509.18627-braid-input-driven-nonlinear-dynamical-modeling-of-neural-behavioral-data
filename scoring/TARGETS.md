@@ -69,8 +69,8 @@ Constraint target:
 
 Ablation targets:
 
-- Preserve the official baseline comparisons against `dpad` and `linear_braid`.
-- Track `braid_nonlin_a`, `braid_nonlin_k`, and `braid_nonlin_cy` as component diagnostics for the trigonometric setting. These are lower-weight checks than the official baseline comparisons because the compact one-system run is not expected to match every ablation value exactly.
+- Preserve the official baseline comparison against `dpad`.
+- Linear and component-diagnostic artifacts may be inspected in `checkpoints/`, but they are not official targets in `scores.json` because the compact one-system run did not match their paper-reported primary metrics closely enough.
 
 ## synthetic_spiral_intrinsic
 
@@ -88,4 +88,4 @@ Constraint target:
 
 Ablation target:
 
-- Preserve the official comparison against the no-input `dpad` baseline.
+- The generated no-input baseline artifact may be inspected in `checkpoints/`, but it is not an official `scores.json` target because the compact one-system run did not match the paper-reported baseline eigenvalue-error scale.

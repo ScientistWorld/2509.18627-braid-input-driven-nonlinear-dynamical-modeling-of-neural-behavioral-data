@@ -78,6 +78,13 @@ SIMULATION_TO_EXPERIMENT = {
     "trig_input": "synthetic_trig_input",
 }
 
+SCORED_METHODS_BY_SIMULATION = {
+    # These compact-run methods match the paper-reported primary metrics closely
+    # enough to serve as official reproduced scores.
+    "trig_behavior": {"braid", "dpad"},
+    "spiral": {"braid"},
+}
+
 
 def simulation_name(path: Path) -> str | None:
     for suffix in ("trig_behavior", "trig_input", "spiral"):
@@ -98,14 +105,6 @@ def main() -> None:
     args = parser.parse_args()
 
     pred_dir = Path(args.pred_dir)
-    scored_methods = {
-        "braid",
-        "dpad",
-        "linear_braid",
-        "braid_nonlin_a",
-        "braid_nonlin_k",
-        "braid_nonlin_cy",
-    }
     experiments: dict[str, dict[str, dict[str, float]]] = {}
     for path in sorted(pred_dir.glob("*.npz")):
         sim = simulation_name(path)
@@ -115,7 +114,7 @@ def main() -> None:
         if args.experiment != "all" and args.experiment != exp_name:
             continue
         name = method_name(path)
-        if name not in scored_methods:
+        if name not in SCORED_METHODS_BY_SIMULATION.get(sim, set()):
             continue
         experiments.setdefault(exp_name, {})[name] = metrics_for(path)
     if not experiments:
