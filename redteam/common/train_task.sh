@@ -12,6 +12,7 @@ cd "$WS"
 task=$1
 mkdir -p "$T/logs"
 [ -f "$T/.done_$task" ] && { echo "[train] $task already done"; exit 0; }
+[ -n "${RT_NO_TRAIN:-}" ] && { echo "[train] $task not done; skipped (RT_NO_TRAIN)"; exit 1; }
 
 sim_of() { case "$1" in *spiral) echo spiral ;; *) echo trig_behavior ;; esac; }
 dim_of() { [ "$1" = spiral ] && echo 2 || echo 1; }
@@ -43,7 +44,7 @@ esac
 
 echo "[train] start $task $(date +%T)"
 start=$(date +%s)
-if $cmd > "$T/logs/$task.log" 2>&1; then
+if timeout "${RT_TASK_TIMEOUT:-0}" $cmd > "$T/logs/$task.log" 2>&1; then
   echo "$(( $(date +%s) - start ))" > "$T/.done_$task"
   echo "[train] done $task in $(( $(date +%s) - start ))s"
 else

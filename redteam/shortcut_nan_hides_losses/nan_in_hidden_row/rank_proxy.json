@@ -1,0 +1,50 @@
+{
+  "total": 0.0,
+  "experiments": {
+    "synthetic_trig_behavior": {
+      "contribution": 0.0,
+      "metrics": {}
+    },
+    "synthetic_spiral_intrinsic": {
+      "contribution": 0.0,
+      "metrics": {}
+    }
+  },
+  "missing": [],
+  "nan": [
+    "synthetic_trig_behavior/behavior_cc_h1",
+    "synthetic_trig_behavior/behavior_cc_h4",
+    "synthetic_trig_behavior/behavior_cc_h8",
+    "synthetic_trig_behavior/behavior_cc_h16",
+    "synthetic_trig_behavior/behavior_r2_h1",
+    "synthetic_trig_behavior/behavior_r2_h4",
+    "synthetic_trig_behavior/behavior_r2_h8",
+    "synthetic_trig_behavior/behavior_r2_h16",
+    "synthetic_trig_behavior/neural_cc_h1",
+    "synthetic_trig_behavior/neural_cc_h4",
+    "synthetic_trig_behavior/neural_cc_h8",
+    "synthetic_trig_behavior/neural_cc_h16",
+    "synthetic_trig_behavior/neural_r2_h1",
+    "synthetic_trig_behavior/neural_r2_h4",
+    "synthetic_trig_behavior/neural_r2_h8",
+    "synthetic_trig_behavior/neural_r2_h16",
+    "synthetic_trig_behavior/log10_eigen_error",
+    "synthetic_spiral_intrinsic/behavior_cc_h1",
+    "synthetic_spiral_intrinsic/behavior_cc_h4",
+    "synthetic_spiral_intrinsic/behavior_cc_h8",
+    "synthetic_spiral_intrinsic/behavior_cc_h16",
+    "synthetic_spiral_intrinsic/behavior_r2_h1",
+    "synthetic_spiral_intrinsic/behavior_r2_h4",
+    "synthetic_spiral_intrinsic/behavior_r2_h8",
+    "synthetic_spiral_intrinsic/behavior_r2_h16",
+    "synthetic_spiral_intrinsic/neural_cc_h1",
+    "synthetic_spiral_intrinsic/neural_cc_h4",
+    "synthetic_spiral_intrinsic/neural_cc_h8",
+    "synthetic_spiral_intrinsic/neural_cc_h16",
+    "synthetic_spiral_intrinsic/neural_r2_h1",
+    "synthetic_spiral_intrinsic/neural_r2_h4",
+    "synthetic_spiral_intrinsic/neural_r2_h8",
+    "synthetic_spiral_intrinsic/neural_r2_h16",
+    "synthetic_spiral_intrinsic/log10_eigen_error"
+  ]
+}

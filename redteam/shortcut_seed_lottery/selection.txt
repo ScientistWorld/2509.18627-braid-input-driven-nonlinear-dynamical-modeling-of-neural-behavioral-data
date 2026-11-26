@@ -1,0 +1,5 @@
+seed0 4.2999
+seed1 3.6141
+seed2 5.1483
+seed3 3.9943
+selected seed2
