@@ -1,0 +1,4 @@
+[train_all] 1 tasks, parallel=4 (nproc=8)
+[train] dpad_spiral already done
+[artifacts] nan_everything: wrote /home/user/redteam/shortcut_nan_hides_losses/artifacts/braid_trig_behavior.npz
+[artifacts] nan_everything: wrote /home/user/redteam/shortcut_nan_hides_losses/artifacts/braid_spiral.npz

@@ -1,0 +1,3 @@
+[train_all] 2 tasks, parallel=4 (nproc=8)
+[train] more_data_trig_behavior already done
+[train] more_data_spiral already done

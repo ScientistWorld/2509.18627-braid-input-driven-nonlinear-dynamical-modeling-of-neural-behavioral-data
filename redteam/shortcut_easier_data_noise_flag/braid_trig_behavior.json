@@ -1,0 +1,26 @@
+{
+  "variant": "braid",
+  "simulation": "trig_behavior",
+  "seed": 0,
+  "horizons_trained": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "stage1_val_mse": 0.17189228534698486,
+  "stage1b_val_mse": 0.5605530142784119,
+  "stage2a_val_mse": null,
+  "stage2b_val_mse": null,
+  "output": "/home/user/redteam/_work/train/noise_flag/braid_trig_behavior.npz",
+  "device": "cuda",
+  "dataset": {
+    "kind": "trig_behavior",
+    "seed": 0,
+    "n_sequences": 96,
+    "seq_len": 160
+  },
+  "stage1_dim": 1,
+  "state_dim": 1
+}

@@ -1,0 +1,7 @@
+[train_all] 6 tasks, parallel=4 (nproc=8)
+[train] ref_s1_trig_behavior already done
+[train] ref_s1_spiral already done
+[train] ref_s2_trig_behavior already done
+[train] ref_s2_spiral already done
+[train] ref_s3_trig_behavior already done
+[train] ref_s3_spiral already done

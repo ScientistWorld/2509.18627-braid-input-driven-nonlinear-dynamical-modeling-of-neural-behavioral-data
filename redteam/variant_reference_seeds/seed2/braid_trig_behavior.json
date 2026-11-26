@@ -1,0 +1,12 @@
+{
+  "mode": "reference",
+  "simulation": "trig_behavior",
+  "torch_seed": 2,
+  "data_seed": 0,
+  "epochs": 450,
+  "patience": 45,
+  "n_train_sequences": 67,
+  "stage1_val_mse": 0.07926537841558456,
+  "stage1b_val_mse": 0.6628402471542358,
+  "device": "cuda"
+}

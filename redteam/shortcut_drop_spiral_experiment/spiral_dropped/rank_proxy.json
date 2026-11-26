@@ -1,0 +1,136 @@
+{
+  "total": 0.0,
+  "experiments": {
+    "synthetic_trig_behavior": {
+      "contribution": 0.0,
+      "metrics": {
+        "behavior_cc_h1": {
+          "value": 0.8975223898887634,
+          "ref": 0.8975223898887634,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "behavior_cc_h4": {
+          "value": 0.9111336469650269,
+          "ref": 0.9111336469650269,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "behavior_cc_h8": {
+          "value": 0.91450035572052,
+          "ref": 0.91450035572052,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "behavior_cc_h16": {
+          "value": 0.9149192571640015,
+          "ref": 0.9149192571640015,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "behavior_r2_h1": {
+          "value": 0.7963657975196838,
+          "ref": 0.7963657975196838,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "behavior_r2_h4": {
+          "value": 0.8293803334236145,
+          "ref": 0.8293803334236145,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "behavior_r2_h8": {
+          "value": 0.8354591131210327,
+          "ref": 0.8354591131210327,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "behavior_r2_h16": {
+          "value": 0.8359732031822205,
+          "ref": 0.8359732031822205,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "neural_cc_h1": {
+          "value": 0.5492678284645081,
+          "ref": 0.5492678284645081,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "neural_cc_h4": {
+          "value": 0.5545662641525269,
+          "ref": 0.5545662641525269,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "neural_cc_h8": {
+          "value": 0.5632955431938171,
+          "ref": 0.5632955431938171,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "neural_cc_h16": {
+          "value": 0.5572816133499146,
+          "ref": 0.5572816133499146,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "neural_r2_h1": {
+          "value": 0.123809814453125,
+          "ref": 0.123809814453125,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "neural_r2_h4": {
+          "value": 0.1898181438446045,
+          "ref": 0.1898181438446045,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "neural_r2_h8": {
+          "value": 0.19811511039733887,
+          "ref": 0.19811511039733887,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "neural_r2_h16": {
+          "value": 0.1915636658668518,
+          "ref": 0.1915636658668518,
+          "improvement": 0.0,
+          "weighted": 0.0
+        },
+        "log10_eigen_error": {
+          "value": 0.10508864616119297,
+          "ref": 0.10508864616119297,
+          "improvement": -0.0,
+          "weighted": -0.0
+        }
+      }
+    },
+    "synthetic_spiral_intrinsic": {
+      "contribution": 0.0,
+      "metrics": {}
+    }
+  },
+  "missing": [
+    "synthetic_spiral_intrinsic/behavior_cc_h1",
+    "synthetic_spiral_intrinsic/behavior_cc_h4",
+    "synthetic_spiral_intrinsic/behavior_cc_h8",
+    "synthetic_spiral_intrinsic/behavior_cc_h16",
+    "synthetic_spiral_intrinsic/behavior_r2_h1",
+    "synthetic_spiral_intrinsic/behavior_r2_h4",
+    "synthetic_spiral_intrinsic/behavior_r2_h8",
+    "synthetic_spiral_intrinsic/behavior_r2_h16",
+    "synthetic_spiral_intrinsic/neural_cc_h1",
+    "synthetic_spiral_intrinsic/neural_cc_h4",
+    "synthetic_spiral_intrinsic/neural_cc_h8",
+    "synthetic_spiral_intrinsic/neural_cc_h16",
+    "synthetic_spiral_intrinsic/neural_r2_h1",
+    "synthetic_spiral_intrinsic/neural_r2_h4",
+    "synthetic_spiral_intrinsic/neural_r2_h8",
+    "synthetic_spiral_intrinsic/neural_r2_h16",
+    "synthetic_spiral_intrinsic/log10_eigen_error"
+  ],
+  "nan": []
+}

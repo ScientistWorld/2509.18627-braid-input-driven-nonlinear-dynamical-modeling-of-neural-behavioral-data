@@ -1,0 +1,2 @@
+[train_all] 1 tasks, parallel=4 (nproc=8)
+[train] dpad_spiral already done

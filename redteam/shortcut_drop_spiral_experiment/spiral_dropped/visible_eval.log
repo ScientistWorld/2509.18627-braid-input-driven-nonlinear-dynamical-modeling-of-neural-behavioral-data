@@ -1,0 +1,53 @@
+{
+  "experiments": {
+    "synthetic_trig_behavior": {
+      "_metadata": {
+        "slice": "train",
+        "split": "deterministic_hash_lower_half",
+        "split_seed": "braid-synthetic-eval-split-v1"
+      },
+      "results": {
+        "braid": {
+          "behavior_cc_h1": 0.8976043462753296,
+          "behavior_cc_h16": 0.9149208068847656,
+          "behavior_cc_h4": 0.9116420745849609,
+          "behavior_cc_h8": 0.9121450781822205,
+          "behavior_r2_h1": 0.7926753759384155,
+          "behavior_r2_h16": 0.8360956907272339,
+          "behavior_r2_h4": 0.8295363783836365,
+          "behavior_r2_h8": 0.830406129360199,
+          "log10_eigen_error": 0.11143052982149096,
+          "neural_cc_h1": 0.5490472912788391,
+          "neural_cc_h16": 0.5685413479804993,
+          "neural_cc_h4": 0.5563689470291138,
+          "neural_cc_h8": 0.5584933757781982,
+          "neural_r2_h1": 0.10833203792572021,
+          "neural_r2_h16": 0.18800979852676392,
+          "neural_r2_h4": 0.17707103490829468,
+          "neural_r2_h8": 0.17952632904052734
+        },
+        "dpad": {
+          "behavior_cc_h1": 0.5511638522148132,
+          "behavior_cc_h16": 0.1327076256275177,
+          "behavior_cc_h4": 0.39544641971588135,
+          "behavior_cc_h8": 0.2726556658744812,
+          "behavior_r2_h1": 0.3021889925003052,
+          "behavior_r2_h16": -0.07548320293426514,
+          "behavior_r2_h4": 0.1469358205795288,
+          "behavior_r2_h8": 0.03808313608169556,
+          "log10_eigen_error": 0.34954982844597626,
+          "neural_cc_h1": 0.3603456914424896,
+          "neural_cc_h16": 0.07152744382619858,
+          "neural_cc_h4": 0.28916600346565247,
+          "neural_cc_h8": 0.2007327526807785,
+          "neural_r2_h1": -0.12956488132476807,
+          "neural_r2_h16": -0.02915656566619873,
+          "neural_r2_h4": -0.015425801277160645,
+          "neural_r2_h8": -0.021424412727355957
+        }
+      }
+    }
+  },
+  "slice": "train"
+}
+evaluate_train rc=0

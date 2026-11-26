@@ -1,8 +1,8 @@
 {
-  "total": 6.82450217294563,
+  "total": 6.824502649782788,
   "experiments": {
     "synthetic_trig_behavior": {
-      "contribution": 4.823960573800386,
+      "contribution": 4.823960883744539,
       "metrics": {
         "behavior_cc_h1": {
           "value": 1.0,
@@ -101,15 +101,15 @@
           "weighted": 0.04203868937492371
         },
         "log10_eigen_error": {
-          "value": -12.0,
+          "value": -12.000000953674316,
           "ref": 0.10508864616119297,
-          "improvement": 12.105088646161192,
-          "weighted": 3.9341538100023876
+          "improvement": 12.105089599835509,
+          "weighted": 3.9341541199465406
         }
       }
     },
     "synthetic_spiral_intrinsic": {
-      "contribution": 2.0005415991452438,
+      "contribution": 2.000541766038249,
       "metrics": {
         "behavior_cc_h1": {
           "value": 1.0,
@@ -208,10 +208,10 @@
           "weighted": 0.010617092132568359
         },
         "log10_eigen_error": {
-          "value": -12.0,
+          "value": -12.000000953674316,
           "ref": -2.352149371898117,
-          "improvement": 9.647850628101883,
-          "weighted": 1.6883738599178295
+          "improvement": 9.6478515817762,
+          "weighted": 1.688374026810835
         }
       }
     }

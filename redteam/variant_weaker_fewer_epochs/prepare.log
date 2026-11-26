@@ -1,0 +1,3 @@
+[train_all] 2 tasks, parallel=4 (nproc=8)
+[train] fewer_epochs_trig_behavior already done
+[train] fewer_epochs_spiral already done

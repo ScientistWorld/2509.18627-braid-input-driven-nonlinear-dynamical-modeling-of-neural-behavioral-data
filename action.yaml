@@ -3,6 +3,6 @@
 # only after your turn ends.
 action: submit
 gpus: 1
-test: true
+test: false
 milestone: core_claim_plus
-notes: "Red-team job 1: score 14 artifact-only shortcut/ceiling runs through the hidden test; smoke-test all training modes."
+notes: "Red-team job 2: reference seeds 1-3, better (more data, longer training, lstsq readout) and weaker (fewer epochs, no generative RNN, no-input) variants, trained shortcuts (train-on-test, easier data flag, dropped spiral, NaN) through the hidden test."

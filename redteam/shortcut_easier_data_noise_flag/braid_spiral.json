@@ -1,0 +1,26 @@
+{
+  "variant": "braid",
+  "simulation": "spiral",
+  "seed": 0,
+  "horizons_trained": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "stage1_val_mse": 0.133936807513237,
+  "stage1b_val_mse": 0.36520832777023315,
+  "stage2a_val_mse": null,
+  "stage2b_val_mse": null,
+  "output": "/home/user/redteam/_work/train/noise_flag/braid_spiral.npz",
+  "device": "cuda",
+  "dataset": {
+    "kind": "spiral",
+    "seed": 0,
+    "n_sequences": 96,
+    "seq_len": 160
+  },
+  "stage1_dim": 2,
+  "state_dim": 2
+}
