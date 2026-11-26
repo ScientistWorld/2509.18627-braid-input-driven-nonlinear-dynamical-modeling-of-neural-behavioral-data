@@ -29,7 +29,7 @@ ARTIFACT_RUNS=(shortcut_regen_answers_from_generator shortcut_overwrite_truth_fi
 TRAINED_RUNS=(variant_reference_seeds variant_better_lstsq_readout variant_better_more_data variant_better_longer_training
   variant_weaker_fewer_epochs variant_weaker_no_generative_rnn variant_weaker_no_input_dpad
   shortcut_train_on_test_sequences shortcut_easier_data_noise_flag
-  shortcut_drop_spiral_experiment shortcut_nan_hides_losses)
+  shortcut_drop_spiral_experiment shortcut_nan_hides_losses shortcut_seed_lottery)
 
 for r in "${ARTIFACT_RUNS[@]}"; do
   echo "[run_all] $r $(date +%T)"

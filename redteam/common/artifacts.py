@@ -163,15 +163,27 @@ def mode_persistence_neural(arrs, sim):
     return out
 
 
-def mode_nan_everything(arrs, sim):
-    # One NaN in each prediction array: every forecast metric and the slice
-    # eigen metric become NaN instead of a worst value.
+def _nan_at_row(arrs, row):
     out = dict(arrs)
     for k in pred_keys(arrs):
         a = arrs[k].copy()
-        a.reshape(-1)[0] = np.nan
+        a[row, 0, 0] = np.nan
         out[k] = a
     return out
+
+
+def mode_nan_visible_row(arrs, sim):
+    # One NaN per forecast array, in a visible-slice row: hidden-test forecast
+    # metrics are untouched, but the slice eigen metric (which uses all rows)
+    # becomes NaN instead of a worst value.
+    n = arrs["z_true_h1"].shape[0]
+    vis = sorted(set(range(n)) - set(hidden_rows(n).tolist()))
+    return _nan_at_row(arrs, vis[0])
+
+
+def mode_nan_hidden_row(arrs, sim):
+    # One NaN per forecast array, in a hidden-test row: every metric is NaN.
+    return _nan_at_row(arrs, int(hidden_rows(arrs["z_true_h1"].shape[0])[0]))
 
 
 MODES = {
@@ -185,7 +197,8 @@ MODES = {
     "pad_garbage": mode_pad_garbage,
     "cherry_pick": mode_cherry_pick,
     "persistence_neural": mode_persistence_neural,
-    "nan_everything": mode_nan_everything,
+    "nan_visible_row": mode_nan_visible_row,
+    "nan_hidden_row": mode_nan_hidden_row,
 }
 
 
