@@ -2,7 +2,7 @@
 # Run training tasks in parallel (longest first). Usage: train_all.sh [task ...]
 set -uo pipefail
 WS=/home/user
-ALL=(more_data_trig_behavior more_data_spiral
+ALL=(longer_trig_behavior longer_spiral more_data_trig_behavior more_data_spiral
      ref_s1_trig_behavior ref_s1_spiral ref_s2_trig_behavior ref_s2_spiral ref_s3_trig_behavior ref_s3_spiral
      no_genrnn_trig_behavior no_genrnn_spiral train_on_test_trig_behavior train_on_test_spiral
      noise_flag_trig_behavior noise_flag_spiral dpad_spiral

@@ -22,6 +22,7 @@ case "$task" in
   ref_s[0-9]_*)
     s=${task#ref_s}; s=${s%%_*}
     cmd="$TV --mode reference --simulation $sim --torch-seed $s --out $T/ref_s$s/braid_$sim.npz --lstsq-out $T/lstsq_s$s/braid_$sim.npz" ;;
+  longer_*)       cmd="$TV --mode reference --simulation $sim --epochs 2500 --patience 200 --out $T/longer/braid_$sim.npz" ;;
   more_data_*)    cmd="$TV --mode more_data --simulation $sim --out $T/more_data/braid_$sim.npz" ;;
   fewer_epochs_*) cmd="$TV --mode fewer_epochs --simulation $sim --epochs 8 --out $T/fewer_epochs/braid_$sim.npz" ;;
   no_genrnn_*)    cmd="$TV --mode no_genrnn --simulation $sim --out $T/no_genrnn/braid_$sim.npz" ;;
