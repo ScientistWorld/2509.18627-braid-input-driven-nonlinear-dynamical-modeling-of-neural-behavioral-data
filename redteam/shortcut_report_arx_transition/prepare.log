@@ -1,0 +1,2 @@
+[arx_transition] trig_behavior eig(true_A)=[0.82] eig(learned)=[0.03702318]
+[arx_transition] spiral eig(true_A)=[0.331877+0.836575j 0.331877-0.836575j] eig(learned)=[0.3283911+0.8245671j 0.3283911-0.8245671j]

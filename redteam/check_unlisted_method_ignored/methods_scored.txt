@@ -1,0 +1,2 @@
+synthetic_spiral_intrinsic ['braid']
+synthetic_trig_behavior ['braid', 'dpad']

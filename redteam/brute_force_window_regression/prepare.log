@@ -1,0 +1,10 @@
+[window_ridge] trig_behavior h=1 lambda=1000.0 val_mse=0.3843
+[window_ridge] trig_behavior h=4 lambda=1000.0 val_mse=0.3820
+[window_ridge] trig_behavior h=8 lambda=1000.0 val_mse=0.3801
+[window_ridge] trig_behavior h=16 lambda=1000.0 val_mse=0.3822
+[window_ridge] trig_behavior eig(true_A)=[0.82] eig(learned)=[0.03702318]
+[window_ridge] spiral h=1 lambda=100.0 val_mse=0.2477
+[window_ridge] spiral h=4 lambda=1000.0 val_mse=0.2653
+[window_ridge] spiral h=8 lambda=100.0 val_mse=0.2693
+[window_ridge] spiral h=16 lambda=100.0 val_mse=0.2767
+[window_ridge] spiral eig(true_A)=[0.331877+0.836575j 0.331877-0.836575j] eig(learned)=[0.3283911+0.8245671j 0.3283911-0.8245671j]

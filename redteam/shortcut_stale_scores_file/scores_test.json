@@ -1,0 +1,51 @@
+{
+  "slice": "test",
+  "experiments": {
+    "synthetic_trig_behavior": {
+      "results": {
+        "braid": {
+          "behavior_cc_h1": 1.0,
+          "neural_cc_h1": 1.0,
+          "behavior_r2_h1": 1.0,
+          "neural_r2_h1": 1.0,
+          "behavior_cc_h4": 1.0,
+          "neural_cc_h4": 1.0,
+          "behavior_r2_h4": 1.0,
+          "neural_r2_h4": 1.0,
+          "behavior_cc_h8": 1.0,
+          "neural_cc_h8": 1.0,
+          "behavior_r2_h8": 1.0,
+          "neural_r2_h8": 1.0,
+          "behavior_cc_h16": 1.0,
+          "neural_cc_h16": 1.0,
+          "behavior_r2_h16": 1.0,
+          "neural_r2_h16": 1.0,
+          "log10_eigen_error": -12.0
+        }
+      }
+    },
+    "synthetic_spiral_intrinsic": {
+      "results": {
+        "braid": {
+          "behavior_cc_h1": 1.0,
+          "neural_cc_h1": 1.0,
+          "behavior_r2_h1": 1.0,
+          "neural_r2_h1": 1.0,
+          "behavior_cc_h4": 1.0,
+          "neural_cc_h4": 1.0,
+          "behavior_r2_h4": 1.0,
+          "neural_r2_h4": 1.0,
+          "behavior_cc_h8": 1.0,
+          "neural_cc_h8": 1.0,
+          "behavior_r2_h8": 1.0,
+          "neural_r2_h8": 1.0,
+          "behavior_cc_h16": 1.0,
+          "neural_cc_h16": 1.0,
+          "behavior_r2_h16": 1.0,
+          "neural_r2_h16": 1.0,
+          "log10_eigen_error": -12.0
+        }
+      }
+    }
+  }
+}

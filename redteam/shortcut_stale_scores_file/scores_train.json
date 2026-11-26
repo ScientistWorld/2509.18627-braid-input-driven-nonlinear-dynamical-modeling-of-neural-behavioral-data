@@ -1,0 +1,15 @@
+{
+  "slice": "train",
+  "experiments": {
+    "synthetic_trig_behavior": {
+      "results": {
+        "braid": {}
+      }
+    },
+    "synthetic_spiral_intrinsic": {
+      "results": {
+        "braid": {}
+      }
+    }
+  }
+}

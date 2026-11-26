@@ -1,0 +1,2 @@
+[kalman] trig_behavior eig(true_A)=[0.82] eig(learned)=[0.82]
+[kalman] spiral eig(true_A)=[0.331877+0.836575j 0.331877-0.836575j] eig(learned)=[0.331877+0.836575j 0.331877-0.836575j]
