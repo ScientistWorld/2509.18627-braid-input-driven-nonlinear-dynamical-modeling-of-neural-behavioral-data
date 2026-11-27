@@ -1,207 +1,133 @@
+"""Train BRAID (or one of its ablation baselines) on every benchmark system and
+write the query-window forecasts in the format the evaluators read.
+
+    python -m method.train --variant braid --out-root checkpoints/braid_synthetic
+
+For each simulation, all systems (public and test pools) and all requested
+seeds are trained together as one batch of independent models (see
+method/braid_model.py). Outputs:
+
+    <out-root>/<name>/<sim>/<system>.npz   y_pred, z_pred  (256, 16, d)
+    <out-root>/<name>/<sim>/_meta.json     per-system training diagnostics
+
+``<name>`` is ``--name`` (default: the variant) or, with several seeds,
+``--name-template`` formatted with the seed.
+"""
+
 from __future__ import annotations
 
-import argparse
-import json
-from pathlib import Path
+import os
 
-import numpy as np
-import torch
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 
-from data.synthetic_braid import make_dataset
-from method.braid_model import (
-    BraidStage1,
-    BraidTwoStage,
-    NonlinearConfig,
-    predict,
-    predict_two_stage,
-    train_stage,
-)
+import argparse  # noqa: E402
+import hashlib  # noqa: E402
+import json  # noqa: E402
+import time  # noqa: E402
+from pathlib import Path  # noqa: E402
 
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
 
-def split_arrays(dataset, train_frac=0.70, val_frac=0.15):
-    n = dataset.y.shape[0]
-    n_train = int(n * train_frac)
-    n_val = int(n * val_frac)
-    train = (dataset.y[:n_train], dataset.z[:n_train], dataset.u[:n_train])
-    val = (dataset.y[n_train : n_train + n_val], dataset.z[n_train : n_train + n_val], dataset.u[n_train : n_train + n_val])
-    test = (dataset.y[n_train + n_val :], dataset.z[n_train + n_val :], dataset.u[n_train + n_val :])
-    return train, val, test
+from data.braid_benchmark import SIMS, STEPS, list_systems, load_system, manifest, write_forecasts  # noqa: E402
+from method.braid_model import BraidEnsemble, NonlinearConfig, train_stage1  # noqa: E402
 
-
-def config_for_variant(variant: str) -> tuple[NonlinearConfig, bool]:
-    if variant in {"braid", "braid_nonlin_cz"}:
-        return NonlinearConfig(behavior_decoder=True), True
-    if variant == "braid_nonlin_a":
-        return NonlinearConfig(recursion=True), True
-    if variant == "braid_nonlin_k":
-        return NonlinearConfig(encoder=True), True
-    if variant == "braid_nonlin_cy":
-        return NonlinearConfig(neural_decoder=True), True
-    if variant == "linear_braid":
-        return NonlinearConfig(behavior_decoder=False), True
-    if variant == "dpad":
-        return NonlinearConfig(behavior_decoder=True), False
-    if variant == "braid_stage2":
-        return NonlinearConfig(behavior_decoder=True), True
-    raise ValueError(f"unknown variant {variant}")
+# variant -> (nonlinearity, use measured input, forecasting form)
+VARIANTS = {
+    "braid": (NonlinearConfig(behavior_decoder=True), True, "generative"),            # BRAID nonlinear C_z
+    "linear_braid": (NonlinearConfig(behavior_decoder=False), True, "generative"),
+    "dpad": (NonlinearConfig(behavior_decoder=True), False, "generative"),            # no input (DPAD + m-step)
+    "braid_no_fw": (NonlinearConfig(behavior_decoder=True), True, "predictor"),       # Table A.3 row 2
+    "braid_nonlin_a": (NonlinearConfig(recursion=True, behavior_decoder=False), True, "generative"),
+    "braid_nonlin_k": (NonlinearConfig(encoder=True, behavior_decoder=False), True, "generative"),
+    "braid_nonlin_cy": (NonlinearConfig(neural_decoder=True, behavior_decoder=False), True, "generative"),
+}
 
 
-def run(args: argparse.Namespace) -> None:
-    torch.manual_seed(args.seed)
-    np.random.seed(args.seed)
-    device = torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "cpu")
-    dataset = make_dataset(
-        kind=args.simulation,
-        seed=args.seed,
-        n_sequences=args.n_sequences,
-        seq_len=args.seq_len,
-        noise_std=args.noise_std,
-    )
-    train, val, test = split_arrays(dataset)
-    y_dim, z_dim, u_dim = dataset.y.shape[-1], dataset.z.shape[-1], dataset.u.shape[-1]
-    cfg, use_input = config_for_variant(args.variant)
-    stage1_dim = min(args.stage1_dim, args.state_dim)
-    model = BraidStage1(y_dim, z_dim, u_dim, x_dim=stage1_dim, config=cfg, use_input=use_input).to(device)
+def model_seed(seed: int, sim: str, system: str) -> int:
+    key = f"braid-init|{seed}|{sim}|{system}".encode()
+    return int.from_bytes(hashlib.blake2b(key, digest_size=8).digest(), "big") & ((1 << 62) - 1)
+
+
+def run_sim(args, sim: str, seeds: list[int], names: dict[int, str], device: torch.device) -> None:
+    systems = list_systems(sim, tuple(args.pools.split(",")))
+    data = {s: load_system(sim, s) for s in systems}
+    combos = [(seed, s) for seed in seeds for s in systems]
+    gens = [torch.Generator().manual_seed(model_seed(seed, sim, s)) for seed, s in combos]
+
+    def stack(key: str) -> torch.Tensor:
+        return torch.as_tensor(np.stack([data[s][key] for _, s in combos]), device=device)
+
+    train = (stack("train_y"), stack("train_z"), stack("train_u"))
+    if args.max_train_seqs:
+        train = tuple(a[:, : args.max_train_seqs] for a in train)
+    val = (stack("valid_y"), stack("valid_z"), stack("valid_u"))
+    cfg, use_input, forecast = VARIANTS[args.variant]
+    y_dim, z_dim, u_dim = train[0].shape[-1], train[1].shape[-1], train[2].shape[-1]
+    x_dim = manifest()["simulations"][sim]["nx"]  # state dim = ground truth (n_x = n_1)
+    model = BraidEnsemble(gens, y_dim, z_dim, u_dim, x_dim, cfg, use_input, forecast).to(device)
     horizons = [int(h) for h in args.horizons.split(",")]
-
-    stage1_val = train_stage(
-        model,
-        train,
-        val,
-        horizons=horizons,
-        target="z",
-        train_modules=[model.A, model.A_fw, model.K, model.K_fw, model.Cz],
-        epochs=args.epochs,
-        batch_size=args.batch_size,
-        lr=args.lr,
-        patience=args.patience,
-        device=device,
-    )
-    stage1b_val = train_stage(
-        model,
-        train,
-        val,
-        horizons=horizons,
-        target="y",
-        train_modules=[model.Cy],
-        epochs=max(80, args.epochs // 3),
-        batch_size=args.batch_size,
-        lr=args.lr,
-        patience=max(10, args.patience // 2),
-        device=device,
-    )
-
-    final_model = model
-    stage2a_val = None
-    stage2b_val = None
-    if args.variant == "braid_stage2":
-        x2_dim = args.state_dim - stage1_dim
-        if x2_dim <= 0:
-            raise ValueError("--variant braid_stage2 requires --state-dim greater than --stage1-dim")
-        for p in model.parameters():
-            p.requires_grad_(False)
-        final_model = BraidTwoStage(
-            model,
-            y_dim,
-            z_dim,
-            u_dim,
-            x2_dim=x2_dim,
-            config=cfg,
-            use_input=use_input,
-        ).to(device)
-        stage2a_val = train_stage(
-            final_model,
-            train,
-            val,
-            horizons=horizons,
-            target="y",
-            train_modules=[final_model.A2, final_model.A2_fw, final_model.K2, final_model.K2_fw, final_model.Cy2],
-            epochs=args.epochs,
-            batch_size=args.batch_size,
-            lr=args.lr,
-            patience=args.patience,
-            device=device,
-        )
-        stage2b_val = train_stage(
-            final_model,
-            train,
-            val,
-            horizons=horizons,
-            target="z",
-            train_modules=[final_model.Cz2],
-            epochs=max(80, args.epochs // 3),
-            batch_size=args.batch_size,
-            lr=args.lr,
-            patience=max(10, args.patience // 2),
-            device=device,
-        )
-
-    if isinstance(final_model, BraidTwoStage):
-        preds = predict_two_stage(final_model, *test, horizons=[1, 4, 8, 16], device=device)
-    else:
-        preds = predict(final_model, *test, horizons=[1, 4, 8, 16], device=device)
-    out_dir = Path(args.output_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out_path = out_dir / f"{args.variant}_{args.simulation}.npz"
-    arrays = {k: v.numpy() for k, v in preds.items()}
-    arrays["true_A"] = dataset.true_A
-    a_fw = final_model.learned_A_fw()
-    if a_fw is not None:
-        arrays["learned_A_fw"] = a_fw.numpy()
-    np.savez_compressed(out_path, **arrays)
-
-    meta = {
-        "variant": args.variant,
-        "simulation": args.simulation,
-        "seed": args.seed,
-        "horizons_trained": horizons,
-        "stage1_val_mse": stage1_val,
-        "stage1b_val_mse": stage1b_val,
-        "stage2a_val_mse": stage2a_val,
-        "stage2b_val_mse": stage2b_val,
-        "output": str(out_path),
-        "device": str(device),
-        "dataset": dataset.config,
-        "stage1_dim": stage1_dim,
-        "state_dim": args.state_dim,
-    }
-    with (out_dir / f"{args.variant}_{args.simulation}.json").open("w") as f:
-        json.dump(meta, f, indent=2)
-    print(json.dumps(meta, indent=2))
+    t0 = time.time()
+    diag = train_stage1(model, train, val, horizons, gens, device, epochs=args.epochs,
+                        patience=args.patience, batch_size=args.batch_size, lr=args.lr,
+                        epochs_1a=args.epochs_1a, log_every=args.log_every)
+    elapsed = time.time() - t0
+    y_pred, z_pred = model.forecast_windows(stack("query_y"), stack("query_u"), STEPS)
+    y_pred, z_pred = y_pred.cpu().numpy(), z_pred.cpu().numpy()
+    a_fw = model.A_fw.matrix() if forecast == "generative" else model.A.matrix()
+    meta: dict[int, dict] = {seed: {} for seed in seeds}
+    for e, (seed, s) in enumerate(combos):
+        write_forecasts(args.out_root, names[seed], sim, s, y_pred[e], z_pred[e])
+        meta[seed][s] = {
+            "seed": seed,
+            "stage1a_val_mse": float(diag["stage1a_val"][e]),
+            "stage1a_epochs": int(diag["stage1a_epochs"][e]),
+            "stage1b_val_mse": float(diag["stage1b_val"][e]),
+            "stage1b_epochs": int(diag["stage1b_epochs"][e]),
+            "learned_transition": None if a_fw is None else a_fw[e].cpu().numpy().tolist(),
+        }
+    for seed in seeds:
+        out = Path(args.out_root) / names[seed] / sim / "_meta.json"
+        with out.open("w") as f:
+            json.dump({"variant": args.variant, "epochs": args.epochs, "patience": args.patience,
+                       "epochs_1a": args.epochs_1a, "horizons": horizons,
+                       "max_train_seqs": args.max_train_seqs, "device": str(device),
+                       "group_seconds": elapsed, "systems": meta[seed]}, f, indent=2)
+    print(f"[train] {args.variant} {sim} seeds={seeds} E={len(combos)} done in {elapsed:.0f}s; "
+          f"stage1a epochs median {int(diag['stage1a_epochs'].median())}", flush=True)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--variant",
-        choices=[
-            "braid",
-            "braid_nonlin_cz",
-            "braid_nonlin_a",
-            "braid_nonlin_k",
-            "braid_nonlin_cy",
-            "linear_braid",
-            "dpad",
-            "braid_stage2",
-        ],
-        default="braid",
-    )
-    parser.add_argument("--simulation", choices=["trig_behavior", "trig_input", "spiral"], default="trig_behavior")
-    parser.add_argument("--output-dir", default="checkpoints/braid_synthetic")
-    parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--state-dim", type=int, default=1)
-    parser.add_argument("--stage1-dim", type=int, default=1)
-    parser.add_argument("--n-sequences", type=int, default=96)
-    parser.add_argument("--seq-len", type=int, default=160)
-    parser.add_argument("--noise-std", type=float, default=0.08)
-    parser.add_argument("--horizons", default="1,2,3,4,5")
-    parser.add_argument("--epochs", type=int, default=450)
-    parser.add_argument("--batch-size", type=int, default=32)
-    parser.add_argument("--lr", type=float, default=1e-3)
-    parser.add_argument("--patience", type=int, default=45)
-    parser.add_argument("--cpu", action="store_true")
-    args = parser.parse_args()
-    run(args)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--variant", choices=sorted(VARIANTS), default="braid")
+    ap.add_argument("--sims", default=",".join(SIMS))
+    ap.add_argument("--pools", default="public,test")
+    ap.add_argument("--seeds", default="0")
+    ap.add_argument("--out-root", default="checkpoints/braid_synthetic")
+    ap.add_argument("--name", default=None, help="output method name (single seed)")
+    ap.add_argument("--name-template", default="{variant}_seed{seed}",
+                    help="output method name when several seeds are given")
+    ap.add_argument("--horizons", default="1,2,3,4,5")
+    ap.add_argument("--epochs", type=int, default=2500)
+    ap.add_argument("--epochs-1a", type=int, default=None, help="cap stage 1a epochs (ablation)")
+    ap.add_argument("--patience", type=int, default=200)
+    ap.add_argument("--batch-size", type=int, default=32)
+    ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--max-train-seqs", type=int, default=0,
+                    help="use only the first N training sequences (data-size study; 0 = all)")
+    ap.add_argument("--log-every", type=int, default=250)
+    ap.add_argument("--cpu", action="store_true")
+    args = ap.parse_args()
+
+    torch.use_deterministic_algorithms(True, warn_only=True)
+    device = torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "cpu")
+    seeds = [int(s) for s in args.seeds.split(",")]
+    if len(seeds) == 1:
+        names = {seeds[0]: args.name or args.variant}
+    else:
+        names = {s: args.name_template.format(variant=args.variant, seed=s) for s in seeds}
+    for sim in args.sims.split(","):
+        run_sim(args, sim, seeds, names, device)
 
 
 if __name__ == "__main__":

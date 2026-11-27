@@ -1,313 +1,280 @@
-"""Compact BRAID implementation for synthetic reproductions.
+"""BRAID (Vahidi, Sani & Shanechi) for the synthetic benchmark.
 
-This module implements the paper's core computation: a predictor-form RNN
-driven by neural observations and measured inputs, a separate generative-form
-RNN used for multi-step forecasting with future inputs, and staged behavior-
-first training followed by a neural readout fit. It also includes the paper's
-second residual section for higher-dimensional BRAID models.
+The model and its stage-1 learning follow Section 3 and Appendix A.1:
+
+    predictor form   x_{k+1|k} = A(x_{k|k-1}) + K(y_k, u_k)                 (eq. 2)
+    generative form  x_{k+m|k} = A_fw(x_{k+m-1|k}) + K_fw(u_{k+m-1})        (eq. 3)
+    readouts         z_hat = C_z(x, u),  y_hat = C_y(x, u)
+
+    stage 1a  learn A, A_fw, K, K_fw, C_z by minimizing the sum over m of the
+              m-step-ahead behavior MSE (eq. 4)
+    stage 1b  freeze them and learn C_y by minimizing the m-step neural MSE
+
+Every map is linear or a one-hidden-layer ReLU MLP with 64 units (A.1.4),
+trained with Adam (lr 1e-3, batch 32, sequence length 128; Table A.2) for up
+to 2500 epochs with early stopping on a validation set.
+
+Implementation note: E independent models (e.g. one per system and seed) are
+stored as batched parameter tensors and trained in one loop. Each model has
+its own data, initialization, batch order, gradient-norm clipping and early
+stopping, and Adam's update is elementwise, so this is the same computation
+as training the E models one after another, only faster. Two ablations used
+as baselines share the code: ``use_input=False`` (DPAD-style, no measured
+input anywhere) and ``forecast="predictor"`` (no separate generative RNN:
+multi-step forecasts reuse A and K with the neural input imputed at its mean).
 """
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
-from typing import Dict, Iterable, Tuple
+from typing import Callable, Iterable
 
 import torch
 from torch import nn
-from torch.utils.data import DataLoader, TensorDataset
-
-
-class Map(nn.Module):
-    def __init__(self, in_dim: int, out_dim: int, nonlinear: bool):
-        super().__init__()
-        if nonlinear:
-            self.net = nn.Sequential(nn.Linear(in_dim, 64), nn.ReLU(), nn.Linear(64, out_dim))
-        else:
-            self.net = nn.Linear(in_dim, out_dim)
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.net(x)
-
-    def linear_weight(self) -> torch.Tensor | None:
-        if isinstance(self.net, nn.Linear):
-            return self.net.weight.detach().cpu()
-        return None
 
 
 @dataclass
 class NonlinearConfig:
-    recursion: bool = False
-    encoder: bool = False
-    neural_decoder: bool = False
-    behavior_decoder: bool = True
+    recursion: bool = False         # A, A_fw
+    encoder: bool = False           # K, K_fw
+    neural_decoder: bool = False    # C_y
+    behavior_decoder: bool = True   # C_z
 
 
-class BraidStage1(nn.Module):
-    def __init__(
-        self,
-        y_dim: int,
-        z_dim: int,
-        u_dim: int,
-        x_dim: int,
-        config: NonlinearConfig,
-        use_input: bool = True,
-    ):
+def _uniform(gens: list[torch.Generator], shape: tuple[int, ...], bound: float) -> torch.Tensor:
+    return torch.stack([(torch.rand(shape, generator=g) * 2.0 - 1.0) * bound for g in gens])
+
+
+class EMap(nn.Module):
+    """E independent linear maps or 1-hidden-layer ReLU MLPs (nn.Linear init)."""
+
+    def __init__(self, gens: list[torch.Generator], in_dim: int, out_dim: int,
+                 nonlinear: bool, hidden: int = 64):
         super().__init__()
-        self.use_input = use_input
-        self.u_dim = u_dim if use_input else 0
-        self.x_dim = x_dim
-        self.A = Map(x_dim, x_dim, config.recursion)
-        self.A_fw = Map(x_dim, x_dim, config.recursion)
-        self.K = Map(y_dim + self.u_dim, x_dim, config.encoder)
-        self.K_fw = Map(self.u_dim, x_dim, config.encoder)
-        self.Cz = Map(x_dim + self.u_dim, z_dim, config.behavior_decoder)
-        self.Cy = Map(x_dim + self.u_dim, y_dim, config.neural_decoder)
+        self.E, self.in_dim, self.out_dim, self.nonlinear = len(gens), in_dim, out_dim, nonlinear
+        dims = [(in_dim, hidden), (hidden, out_dim)] if nonlinear else [(in_dim, out_dim)]
+        self.weights = nn.ParameterList()
+        self.biases = nn.ParameterList()
+        for fan_in, fan_out in dims:
+            bound = 1.0 / math.sqrt(fan_in) if fan_in > 0 else 0.0
+            self.weights.append(nn.Parameter(_uniform(gens, (fan_out, fan_in), bound)))
+            self.biases.append(nn.Parameter(_uniform(gens, (fan_out,), bound)))
 
-    def _maybe_u(self, u: torch.Tensor) -> torch.Tensor:
-        if self.use_input:
-            return u
-        return u.new_zeros((*u.shape[:-1], 0))
+    @staticmethod
+    def _affine(h: torch.Tensor, w: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
+        if w.shape[-1] == 0:
+            return b.unsqueeze(1).expand(b.shape[0], h.shape[1], b.shape[1])
+        return torch.baddbmm(b.unsqueeze(1), h, w.transpose(1, 2))
 
-    def predictor_states(self, y: torch.Tensor, u: torch.Tensor) -> torch.Tensor:
-        batch, steps, _ = y.shape
-        x = y.new_zeros(batch, self.x_dim)
-        states = []
-        uu = self._maybe_u(u)
-        for t in range(steps - 1):
-            x = self.A(x) + self.K(torch.cat([y[:, t], uu[:, t]], dim=-1))
-            states.append(x)
-        return torch.stack(states, dim=1)
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        lead = x.shape[1:-1]
+        h = x.reshape(self.E, math.prod(lead), self.in_dim)
+        n = len(self.weights)
+        for i, (w, b) in enumerate(zip(self.weights, self.biases)):
+            h = self._affine(h, w, b)
+            if i < n - 1:
+                h = torch.relu(h)
+        return h.reshape(self.E, *lead, self.out_dim)
 
-    def forecast_states(self, y: torch.Tensor, u: torch.Tensor, horizons: Iterable[int]) -> Dict[int, torch.Tensor]:
-        horizons = sorted(set(int(h) for h in horizons))
-        max_h = max(horizons)
-        batch, steps, _ = y.shape
-        x = y.new_zeros(batch, self.x_dim)
-        uu = self._maybe_u(u)
-        out = {h: [] for h in horizons}
-        for t in range(steps - max_h):
-            x_next = self.A(x) + self.K(torch.cat([y[:, t], uu[:, t]], dim=-1))
-            xf = x_next
-            if 1 in out:
-                out[1].append(xf)
-            for h in range(2, max_h + 1):
-                xf = self.A_fw(xf) + self.K_fw(uu[:, t + h - 1])
-                if h in out:
-                    out[h].append(xf)
-            x = x_next
-        return {h: torch.stack(vals, dim=1) for h, vals in out.items()}
+    def matrix(self) -> torch.Tensor | None:
+        return None if self.nonlinear else self.weights[0].detach()
+
+
+class BraidEnsemble(nn.Module):
+    """E independent stage-1 BRAID models (behaviorally relevant section x^(1))."""
+
+    def __init__(self, gens: list[torch.Generator], y_dim: int, z_dim: int, u_dim: int,
+                 x_dim: int, config: NonlinearConfig, use_input: bool = True,
+                 forecast: str = "generative"):
+        super().__init__()
+        if forecast not in ("generative", "predictor"):
+            raise ValueError(forecast)
+        self.E, self.x_dim, self.y_dim = len(gens), x_dim, y_dim
+        self.use_input, self.forecast = use_input, forecast
+        ui = u_dim if use_input else 0
+        self.A = EMap(gens, x_dim, x_dim, config.recursion)
+        self.A_fw = EMap(gens, x_dim, x_dim, config.recursion)
+        self.K = EMap(gens, y_dim + ui, x_dim, config.encoder)
+        self.K_fw = EMap(gens, ui, x_dim, config.encoder)
+        self.Cz = EMap(gens, x_dim + ui, z_dim, config.behavior_decoder)
+        self.Cy = EMap(gens, x_dim + ui, y_dim, config.neural_decoder)
+
+    def _u(self, u: torch.Tensor) -> torch.Tensor:
+        return u if self.use_input else u[..., :0]
+
+    def _gen_step(self, x: torch.Tensor, u_prev: torch.Tensor) -> torch.Tensor:
+        """One forecasting step without a new neural observation (eq. 3)."""
+        if self.forecast == "generative":
+            return self.A_fw(x) + self.K_fw(self._u(u_prev))
+        y_mean = x.new_zeros(*x.shape[:-1], self.y_dim)  # data are standardized
+        return self.A(x) + self.K(torch.cat([y_mean, self._u(u_prev)], dim=-1))
 
     def decode_z(self, x: torch.Tensor, u: torch.Tensor) -> torch.Tensor:
-        return self.Cz(torch.cat([x, self._maybe_u(u)], dim=-1))
+        return self.Cz(torch.cat([x, self._u(u)], dim=-1))
 
     def decode_y(self, x: torch.Tensor, u: torch.Tensor) -> torch.Tensor:
-        return self.Cy(torch.cat([x, self._maybe_u(u)], dim=-1))
+        return self.Cy(torch.cat([x, self._u(u)], dim=-1))
 
-    def forward(self, y: torch.Tensor, z: torch.Tensor, u: torch.Tensor, horizons: Iterable[int], target: str) -> torch.Tensor:
-        states = self.forecast_states(y, u, horizons)
-        losses = []
-        for h, xh in states.items():
-            uh = u[:, h : h + xh.shape[1]]
-            if target == "z":
-                pred = self.decode_z(xh, uh)
-                truth = z[:, h : h + xh.shape[1]]
-            elif target == "y":
-                pred = self.decode_y(xh, uh)
-                truth = y[:, h : h + xh.shape[1]]
-            else:
-                raise ValueError(target)
-            losses.append(torch.mean((pred - truth) ** 2))
-        return torch.stack(losses).mean()
-
-    def learned_A_fw(self) -> torch.Tensor | None:
-        return self.A_fw.linear_weight()
-
-
-class BraidTwoStage(nn.Module):
-    """Two-section BRAID with residual neural dynamics.
-
-    The first section is a trained ``BraidStage1`` that captures behaviorally
-    relevant dynamics. The second section implements the paper's stage 2:
-    a residual predictor/generative RNN whose encoder receives neural data,
-    measured input, and the first-section state. Predictions are sums of the
-    first-section and residual readouts, matching Appendix A.1.1-A.1.2.
-    """
-
-    def __init__(
-        self,
-        stage1: BraidStage1,
-        y_dim: int,
-        z_dim: int,
-        u_dim: int,
-        x2_dim: int,
-        config: NonlinearConfig,
-        use_input: bool = True,
-    ):
-        super().__init__()
-        if x2_dim <= 0:
-            raise ValueError("x2_dim must be positive for BraidTwoStage")
-        self.stage1 = stage1
-        self.use_input = use_input
-        self.u_dim = u_dim if use_input else 0
-        self.x2_dim = x2_dim
-        self.A2 = Map(x2_dim, x2_dim, config.recursion)
-        self.A2_fw = Map(x2_dim, x2_dim, config.recursion)
-        self.K2 = Map(y_dim + self.u_dim + stage1.x_dim, x2_dim, config.encoder)
-        self.K2_fw = Map(self.u_dim + stage1.x_dim, x2_dim, config.encoder)
-        self.Cy2 = Map(x2_dim + self.u_dim, y_dim, config.neural_decoder)
-        self.Cz2 = Map(x2_dim + self.u_dim, z_dim, config.behavior_decoder)
-
-    def _maybe_u(self, u: torch.Tensor) -> torch.Tensor:
-        if self.use_input:
-            return u
-        return u.new_zeros((*u.shape[:-1], 0))
-
-    def forecast_states(
-        self, y: torch.Tensor, u: torch.Tensor, horizons: Iterable[int]
-    ) -> Dict[int, Tuple[torch.Tensor, torch.Tensor]]:
+    def states(self, y: torch.Tensor, u: torch.Tensor, horizons: Iterable[int],
+               n_steps: int) -> dict[int, torch.Tensor]:
+        """{m: (E, B, n_steps, x)}; entry t is x_{t+m|t}, the m-step forecast of index t+m."""
         horizons = sorted(set(int(h) for h in horizons))
-        max_h = max(horizons)
-        batch, steps, _ = y.shape
-        uu = self._maybe_u(u)
-        x1 = y.new_zeros(batch, self.stage1.x_dim)
-        x2 = y.new_zeros(batch, self.x2_dim)
-        out = {h: [] for h in horizons}
-        for t in range(steps - max_h):
-            x1_next = self.stage1.A(x1) + self.stage1.K(torch.cat([y[:, t], uu[:, t]], dim=-1))
-            x2_next = self.A2(x2) + self.K2(torch.cat([y[:, t], uu[:, t], x1], dim=-1))
+        E, B = y.shape[0], y.shape[1]
+        kin = self.K(torch.cat([y[:, :, :n_steps], self._u(u[:, :, :n_steps])], dim=-1))
+        x = y.new_zeros(E, B, self.x_dim)
+        xs = []
+        for t in range(n_steps):           # predictor-form RNN (eq. 2)
+            x = self.A(x) + kin[:, :, t]
+            xs.append(x)
+        xf = torch.stack(xs, dim=2)        # x_{t+1|t}
+        out = {1: xf} if 1 in horizons else {}
+        for m in range(2, max(horizons) + 1):   # generative-form RNN (eq. 3)
+            xf = self._gen_step(xf, u[:, :, m - 1: m - 1 + n_steps])
+            if m in horizons:
+                out[m] = xf
+        return out
 
-            x1f, x2f = x1_next, x2_next
-            if 1 in out:
-                out[1].append((x1f, x2f))
-            for h in range(2, max_h + 1):
-                x1_prev = x1f
-                x1f = self.stage1.A_fw(x1f) + self.stage1.K_fw(uu[:, t + h - 1])
-                x2f = self.A2_fw(x2f) + self.K2_fw(torch.cat([uu[:, t + h - 1], x1_prev], dim=-1))
-                if h in out:
-                    out[h].append((x1f, x2f))
-
-            x1, x2 = x1_next, x2_next
-
-        stacked: Dict[int, Tuple[torch.Tensor, torch.Tensor]] = {}
-        for h, vals in out.items():
-            x1_vals, x2_vals = zip(*vals)
-            stacked[h] = (torch.stack(x1_vals, dim=1), torch.stack(x2_vals, dim=1))
-        return stacked
-
-    def decode_z(self, x1: torch.Tensor, x2: torch.Tensor, u: torch.Tensor) -> torch.Tensor:
-        uu = self._maybe_u(u)
-        return self.stage1.decode_z(x1, u) + self.Cz2(torch.cat([x2, uu], dim=-1))
-
-    def decode_y(self, x1: torch.Tensor, x2: torch.Tensor, u: torch.Tensor) -> torch.Tensor:
-        uu = self._maybe_u(u)
-        return self.stage1.decode_y(x1, u) + self.Cy2(torch.cat([x2, uu], dim=-1))
-
-    def forward(self, y: torch.Tensor, z: torch.Tensor, u: torch.Tensor, horizons: Iterable[int], target: str) -> torch.Tensor:
-        states = self.forecast_states(y, u, horizons)
+    def loss_from_states(self, st: dict[int, torch.Tensor], y: torch.Tensor, z: torch.Tensor,
+                         u: torch.Tensor, target: str) -> torch.Tensor:
+        """Per-model mean over horizons of the m-step MSE (eq. 4, alpha = 1). Shape (E,)."""
         losses = []
-        for h, (x1h, x2h) in states.items():
-            uh = u[:, h : h + x1h.shape[1]]
+        for m in sorted(st):
+            n = st[m].shape[2]
+            um = u[:, :, m: m + n]
             if target == "z":
-                pred = self.decode_z(x1h, x2h, uh)
-                truth = z[:, h : h + x1h.shape[1]]
+                err = self.decode_z(st[m], um) - z[:, :, m: m + n]
             elif target == "y":
-                pred = self.decode_y(x1h, x2h, uh)
-                truth = y[:, h : h + x1h.shape[1]]
+                err = self.decode_y(st[m], um) - y[:, :, m: m + n]
             else:
                 raise ValueError(target)
-            losses.append(torch.mean((pred - truth) ** 2))
-        return torch.stack(losses).mean()
+            losses.append(err.pow(2).mean(dim=(1, 2, 3)))
+        return torch.stack(losses).mean(dim=0)
 
-    def learned_A_fw(self) -> torch.Tensor | None:
-        return self.stage1.learned_A_fw()
+    def loss(self, y, z, u, horizons, target) -> torch.Tensor:
+        n = y.shape[2] - max(horizons)
+        return self.loss_from_states(self.states(y, u, horizons, n), y, z, u, target)
+
+    @torch.no_grad()
+    def forecast_windows(self, y_ctx: torch.Tensor, u_all: torch.Tensor, steps: int):
+        """Forecasts after a neural context, given the measured inputs.
+
+        y_ctx (E, N, C, n_y), u_all (E, N, C + steps, n_u). Step h predicts
+        index C - 1 + h from y_0..y_{C-1} and the inputs. Returns
+        (y_pred, z_pred) of shape (E, N, steps, d).
+        """
+        C = y_ctx.shape[2]
+        kin = self.K(torch.cat([y_ctx, self._u(u_all[:, :, :C])], dim=-1))
+        x = y_ctx.new_zeros(y_ctx.shape[0], y_ctx.shape[1], self.x_dim)
+        for t in range(C):
+            x = self.A(x) + kin[:, :, t]
+        ys, zs = [], []
+        for h in range(1, steps + 1):
+            t = C - 1 + h
+            if h > 1:
+                x = self._gen_step(x, u_all[:, :, t - 1])
+            ys.append(self.decode_y(x, u_all[:, :, t]))
+            zs.append(self.decode_z(x, u_all[:, :, t]))
+        return torch.stack(ys, dim=2), torch.stack(zs, dim=2)
 
 
-def _loader(y, z, u, batch_size: int, shuffle: bool) -> DataLoader:
-    ds = TensorDataset(torch.as_tensor(y), torch.as_tensor(z), torch.as_tensor(u))
-    return DataLoader(ds, batch_size=batch_size, shuffle=shuffle, drop_last=False)
+# ----------------------------------------------------------------- training
+def _clip_per_model(params: list[nn.Parameter], E: int, max_norm: float) -> None:
+    grads = [p.grad for p in params if p.grad is not None]
+    if not grads:
+        return
+    sq = torch.zeros(E, device=grads[0].device)
+    for g in grads:
+        sq = sq + g.reshape(E, -1).pow(2).sum(dim=1)
+    coef = (max_norm / (sq.sqrt() + 1e-6)).clamp(max=1.0)
+    for g in grads:
+        g.mul_(coef.view(E, *([1] * (g.dim() - 1))))
 
 
-def train_stage(
-    model: BraidStage1,
-    train: Tuple,
-    val: Tuple,
-    horizons: Iterable[int],
-    target: str,
-    train_modules: Iterable[nn.Module],
-    epochs: int,
-    batch_size: int,
-    lr: float,
-    patience: int,
-    device: torch.device,
-) -> float:
+def fit(model: BraidEnsemble, modules: list[nn.Module], n_train: int,
+        batch_loss: Callable[[torch.Tensor], torch.Tensor], val_loss: Callable[[], torch.Tensor],
+        gens: list[torch.Generator], epochs: int, batch_size: int, lr: float, patience: int,
+        device: torch.device, log_every: int = 0, tag: str = "") -> tuple[torch.Tensor, torch.Tensor]:
+    """Adam with per-model early stopping. ``batch_loss(idx)`` gets (E, B) sequence
+    indices and returns per-model losses (E,); ``val_loss()`` returns (E,)."""
+    E = model.E
+    params = [p for m in modules for p in m.parameters()]
     for p in model.parameters():
         p.requires_grad_(False)
-    params = []
-    for module in train_modules:
-        for p in module.parameters():
-            p.requires_grad_(True)
-            params.append(p)
+    for p in params:
+        p.requires_grad_(True)
     opt = torch.optim.Adam(params, lr=lr)
-    best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
-    best_val = float("inf")
-    stale = 0
-    train_loader = _loader(*train, batch_size=batch_size, shuffle=True)
-    val_tensors = tuple(torch.as_tensor(a, device=device) for a in val)
-    for _epoch in range(epochs):
+    best = {k: v.detach().clone() for k, v in model.state_dict().items()}
+    best_val = torch.full((E,), float("inf"), device=device)
+    stale = torch.zeros(E, dtype=torch.long, device=device)
+    active = torch.ones(E, dtype=torch.bool, device=device)
+    used = torch.zeros(E, dtype=torch.long, device=device)
+    for epoch in range(epochs):
+        perm = torch.stack([torch.randperm(n_train, generator=g) for g in gens]).to(device)
         model.train()
-        for yb, zb, ub in train_loader:
-            yb, zb, ub = yb.to(device), zb.to(device), ub.to(device)
+        for start in range(0, n_train, batch_size):
+            loss = batch_loss(perm[:, start: start + batch_size])
             opt.zero_grad(set_to_none=True)
-            loss = model(yb, zb, ub, horizons, target)
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(params, 5.0)
+            (loss * active.float()).sum().backward()
+            _clip_per_model(params, E, 5.0)
             opt.step()
         model.eval()
         with torch.no_grad():
-            val_loss = model(*val_tensors, horizons=horizons, target=target).item()
-        if val_loss < best_val - 1e-5:
-            best_val = val_loss
-            stale = 0
-            best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
-        else:
-            stale += 1
-            if stale >= patience:
-                break
-    model.load_state_dict(best_state)
+            vl = val_loss()
+        improved = active & torch.isfinite(vl) & (vl < best_val - 1e-5)
+        with torch.no_grad():
+            for k, v in model.state_dict().items():
+                mask = improved.view(E, *([1] * (v.dim() - 1)))
+                best[k] = torch.where(mask, v, best[k])
+        best_val = torch.where(improved, vl, best_val)
+        stale = torch.where(improved, torch.zeros_like(stale), stale + 1)
+        used = used + active.long()
+        active = active & (stale < patience)
+        if log_every and (epoch % log_every == 0 or not active.any()):
+            print(f"[fit{tag}] epoch {epoch} active {int(active.sum())}/{E} "
+                  f"best_val mean {float(best_val[torch.isfinite(best_val)].mean()):.4f}", flush=True)
+        if not active.any():
+            break
+    model.load_state_dict(best)
     for p in model.parameters():
         p.requires_grad_(True)
-    return best_val
+    return best_val.detach().cpu(), used.detach().cpu()
 
 
-def predict(model: BraidStage1, y, z, u, horizons: Iterable[int], device: torch.device) -> Dict[str, torch.Tensor]:
-    model.eval()
-    yt = torch.as_tensor(y, device=device)
-    zt = torch.as_tensor(z, device=device)
-    ut = torch.as_tensor(u, device=device)
+def train_stage1(model: BraidEnsemble, train: tuple, val: tuple, horizons: list[int],
+                 gens: list[torch.Generator], device: torch.device, epochs: int = 2500,
+                 patience: int = 200, batch_size: int = 32, lr: float = 1e-3,
+                 epochs_1a: int | None = None, log_every: int = 0) -> dict:
+    """Stage 1a (behavior) then stage 1b (neural readout). Tensors are (E, N, T, d)."""
+    E = model.E
+    rows = torch.arange(E, device=device)[:, None]
+    ytr, ztr, utr = train
+    yva, zva, uva = val
+
+    def loss_1a(idx):
+        return model.loss(ytr[rows, idx], ztr[rows, idx], utr[rows, idx], horizons, "z")
+
+    def val_1a():
+        return model.loss(yva, zva, uva, horizons, "z")
+
+    v1a, n1a = fit(model, [model.A, model.A_fw, model.K, model.K_fw, model.Cz], ytr.shape[1],
+                   loss_1a, val_1a, gens, epochs_1a or epochs, batch_size, lr, patience, device,
+                   log_every, "-1a")
+
+    # Stage 1b: the latent dynamics are frozen, so the m-step states are fixed;
+    # compute them once and fit C_y on them.
+    n_tr = ytr.shape[2] - max(horizons)
     with torch.no_grad():
-        states = model.forecast_states(yt, ut, horizons)
-        result = {}
-        for h, xh in states.items():
-            uh = ut[:, h : h + xh.shape[1]]
-            result[f"z_pred_h{h}"] = model.decode_z(xh, uh).cpu()
-            result[f"y_pred_h{h}"] = model.decode_y(xh, uh).cpu()
-            result[f"z_true_h{h}"] = zt[:, h : h + xh.shape[1]].cpu()
-            result[f"y_true_h{h}"] = yt[:, h : h + xh.shape[1]].cpu()
-    return result
+        st_tr = model.states(ytr, utr, horizons, n_tr)
+        st_va = model.states(yva, uva, horizons, yva.shape[2] - max(horizons))
 
+    def loss_1b(idx):
+        st = {m: s[rows, idx] for m, s in st_tr.items()}
+        return model.loss_from_states(st, ytr[rows, idx], ztr[rows, idx], utr[rows, idx], "y")
 
-def predict_two_stage(model: BraidTwoStage, y, z, u, horizons: Iterable[int], device: torch.device) -> Dict[str, torch.Tensor]:
-    model.eval()
-    yt = torch.as_tensor(y, device=device)
-    zt = torch.as_tensor(z, device=device)
-    ut = torch.as_tensor(u, device=device)
-    with torch.no_grad():
-        states = model.forecast_states(yt, ut, horizons)
-        result = {}
-        for h, (x1h, x2h) in states.items():
-            uh = ut[:, h : h + x1h.shape[1]]
-            result[f"z_pred_h{h}"] = model.decode_z(x1h, x2h, uh).cpu()
-            result[f"y_pred_h{h}"] = model.decode_y(x1h, x2h, uh).cpu()
-            result[f"z_true_h{h}"] = zt[:, h : h + x1h.shape[1]].cpu()
-            result[f"y_true_h{h}"] = yt[:, h : h + x1h.shape[1]].cpu()
-    return result
+    def val_1b():
+        return model.loss_from_states(st_va, yva, zva, uva, "y")
+
+    v1b, n1b = fit(model, [model.Cy], ytr.shape[1], loss_1b, val_1b, gens, epochs, batch_size,
+                   lr, patience, device, log_every, "-1b")
+    return {"stage1a_val": v1a, "stage1a_epochs": n1a, "stage1b_val": v1b, "stage1b_epochs": n1b}

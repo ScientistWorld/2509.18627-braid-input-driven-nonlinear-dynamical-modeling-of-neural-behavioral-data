@@ -1,41 +1,29 @@
 #!/bin/bash
-# Run a baseline method from the paper.
+# Run the paper's baselines / ablations with the same training procedure as
+# the method (scripts/method.sh):
+#   dpad          no measured input anywhere (DPAD extended with the m-step loss)
+#   linear_braid  BRAID with every map linear
+#   braid_no_fw   BRAID without the separate generative RNN: multi-step
+#                 forecasts reuse the predictor RNN (paper Table A.3, row 2)
 #
-# Baselines are simple reference methods the paper compares against. 
-# Implement this only if applicable, i.e. the paper has baselines.
-# You do not need to implement all baselines to begin — 
-# just enough to validate that the evaluation pipeline works 
-# and provide a reference point. You can decide to expand more baselines later.
-# Each baseline must be actually run and scored through evaluate.sh
-# so the numbers are verified, not self-reported.
-# You can decide what this baseline script should do yourself.
-#
-# Usage:
-#   bash scripts/baseline.sh <name>
+# Usage: bash scripts/baseline.sh [all|dpad|linear_braid|braid_no_fw]
 
 set -e
 
 cd /home/user
+export PYTHONPATH=/home/user
+export CUBLAS_WORKSPACE_CONFIG=:4096:8
 
-name="${1:-all}"
-epochs="${BRAID_EPOCHS:-450}"
-
-case "$name" in
-  all)
-    python -m method.train --variant dpad --simulation trig_behavior --output-dir checkpoints/braid_synthetic --seed 0 --state-dim 1 --horizons 1,2,3,4,5 --epochs "$epochs"
-    python -m method.train --variant linear_braid --simulation trig_behavior --output-dir checkpoints/braid_synthetic --seed 0 --state-dim 1 --horizons 1,2,3,4,5 --epochs "$epochs"
-    python -m method.train --variant dpad --simulation spiral --output-dir checkpoints/braid_synthetic --seed 0 --state-dim 2 --horizons 1,2,3,4,5 --epochs "$epochs"
-    ;;
-  linear_braid|dpad)
-    python -m method.train --variant "$name" --simulation trig_behavior --output-dir checkpoints/braid_synthetic --seed 0 --state-dim 1 --horizons 1,2,3,4,5 --epochs "$epochs"
-    ;;
-  dpad_spiral)
-    python -m method.train --variant dpad --simulation spiral --output-dir checkpoints/braid_synthetic --seed 0 --state-dim 2 --horizons 1,2,3,4,5 --epochs "$epochs"
-    ;;
-  *)
-    echo "Unknown baseline '$name'. Use all, linear_braid, dpad, or dpad_spiral." >&2
-    exit 2
-    ;;
+which="${1:-all}"
+case "$which" in
+  all) list="dpad linear_braid braid_no_fw" ;;
+  dpad|linear_braid|braid_no_fw) list="$which" ;;
+  *) echo "Unknown baseline '$which'. Use all, dpad, linear_braid or braid_no_fw." >&2; exit 2 ;;
 esac
 
-bash scripts/evaluate.sh checkpoints/braid_synthetic
+for v in $list; do
+  python -m method.train --variant "$v" --name "$v" --seeds 0 \
+    --out-root checkpoints/braid_synthetic --epochs 2500 --patience 200
+done
+
+bash scripts/evaluate.sh

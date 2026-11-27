@@ -1,97 +1,103 @@
 {
+  "_note": "Scores are means over the hidden test systems of each simulation (10 random systems per simulation, as in the paper's 10 random parameter sets). The setup is the paper's Appendix A.4 simulations with our own random-parameter distribution and noise levels, so paper numbers are only roughly on the same scale; paper values for baselines whose sign or scale cannot be compared (eigenvalue errors near 0) are kept under keys starting with '_'. The ranked reference is method 'braid' in scoring/scores_test.json.",
   "experiments": {
     "synthetic_trig_behavior": {
-      "description": "BRAID Appendix A.4.2 trigonometric behavior simulation. Table 2 reports 1-step behavior and neural prediction CC.",
-      "weight": 0.65,
+      "description": "Paper Appendix A.4.2 trigonometric behavior simulation (n_x=n_y=n_z=n_u=1): 1-step neural/behavior prediction (Table 2), forecasting up to 16 steps (Fig. 2h) and intrinsic-eigenvalue recovery (Fig. 2g). Mean over 10 hidden random systems.",
+      "weight": 0.5,
       "primary_metric": "behavior_cc_h1",
       "metrics": {
         "behavior_cc_h1": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "One-step behavior forecast correlation."
+          "description": "One-step-ahead behavior forecast correlation (paper Table 2 'behavior decoding CC')."
         },
         "behavior_cc_h4": {
           "higher_is_better": true,
-          "coefficient": 0.7,
-          "description": "Four-step behavior forecast correlation."
+          "coefficient": 0.6,
+          "description": "Four-step-ahead behavior forecast correlation."
         },
         "behavior_cc_h8": {
           "higher_is_better": true,
           "coefficient": 0.4,
-          "description": "Eight-step behavior forecast correlation."
+          "description": "Eight-step-ahead behavior forecast correlation."
         },
         "behavior_cc_h16": {
           "higher_is_better": true,
-          "coefficient": 0.3,
-          "description": "Sixteen-step behavior forecast correlation."
-        },
-        "behavior_r2_h1": {
-          "higher_is_better": true,
           "coefficient": 0.4,
-          "description": "One-step behavior forecast coefficient of determination."
-        },
-        "behavior_r2_h4": {
-          "higher_is_better": true,
-          "coefficient": 0.3,
-          "description": "Four-step behavior forecast coefficient of determination."
-        },
-        "behavior_r2_h8": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Eight-step behavior forecast coefficient of determination."
-        },
-        "behavior_r2_h16": {
-          "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Sixteen-step behavior forecast coefficient of determination."
+          "description": "Sixteen-step-ahead behavior forecast correlation (paper Fig. 2d,h forecasting)."
         },
         "neural_cc_h1": {
           "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "One-step neural forecast correlation."
+          "coefficient": 0.6,
+          "description": "One-step-ahead neural forecast correlation (paper Table 2 'neural prediction CC')."
         },
         "neural_cc_h4": {
           "higher_is_better": true,
-          "coefficient": 0.3,
-          "description": "Four-step neural forecast correlation."
+          "coefficient": 0.4,
+          "description": "Four-step-ahead neural forecast correlation."
         },
         "neural_cc_h8": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Eight-step neural forecast correlation."
+          "coefficient": 0.3,
+          "description": "Eight-step-ahead neural forecast correlation."
         },
         "neural_cc_h16": {
           "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Sixteen-step neural forecast correlation."
+          "coefficient": 0.3,
+          "description": "Sixteen-step-ahead neural forecast correlation."
+        },
+        "behavior_r2_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "One-step-ahead behavior forecast R^2 (clipped to [-1, 1] per system)."
+        },
+        "behavior_r2_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Four-step-ahead behavior forecast R^2."
+        },
+        "behavior_r2_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Eight-step-ahead behavior forecast R^2."
+        },
+        "behavior_r2_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Sixteen-step-ahead behavior forecast R^2."
         },
         "neural_r2_h1": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "One-step neural forecast coefficient of determination."
+          "coefficient": 0.1,
+          "description": "One-step-ahead neural forecast R^2 (clipped to [-1, 1] per system)."
         },
         "neural_r2_h4": {
           "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Four-step neural forecast coefficient of determination."
+          "coefficient": 0.05,
+          "description": "Four-step-ahead neural forecast R^2."
         },
         "neural_r2_h8": {
           "higher_is_better": true,
-          "coefficient": 0.1,
-          "description": "Eight-step neural forecast coefficient of determination."
+          "coefficient": 0.05,
+          "description": "Eight-step-ahead neural forecast R^2."
         },
         "neural_r2_h16": {
           "higher_is_better": true,
-          "coefficient": 0.08,
-          "description": "Sixteen-step neural forecast coefficient of determination."
+          "coefficient": 0.05,
+          "description": "Sixteen-step-ahead neural forecast R^2."
         },
         "log10_eigen_error": {
           "higher_is_better": false,
-          "coefficient": -0.5,
-          "description": "Log10 normalized error between recovered and true intrinsic transition eigenvalues."
+          "coefficient": 2.0,
+          "description": "log10 normalized eigenvalue error (paper eq. A.10) of the input-free transition implied by the method's own neural forecasts, clipped to [-3, 1] per system; failed runs get +1."
         }
       },
       "results": {
+        "braid": {
+          "type": "proposed",
+          "behavior_cc_h1": 0.8696,
+          "neural_cc_h1": 0.8913
+        },
         "linear_braid": {
           "type": "baseline",
           "behavior_cc_h1": 0.4558,
@@ -102,127 +108,157 @@
           "behavior_cc_h1": 0.4958,
           "neural_cc_h1": 0.3767
         },
-        "braid_nonlin_a": {
+        "braid_no_fw": {
+          "type": "baseline"
+        },
+        "_paper_true_model_ideal": {
+          "type": "baseline",
+          "behavior_cc_h1": 0.8737,
+          "neural_cc_h1": 0.8921
+        },
+        "_paper_ipsid": {
+          "type": "baseline",
+          "behavior_cc_h1": 0.4567,
+          "neural_cc_h1": 0.8901
+        },
+        "_paper_braid_nonlin_a": {
           "type": "proposed",
           "behavior_cc_h1": 0.4735,
           "neural_cc_h1": 0.8127
         },
-        "braid_nonlin_k": {
+        "_paper_braid_nonlin_k": {
           "type": "proposed",
           "behavior_cc_h1": 0.768,
           "neural_cc_h1": 0.6983
         },
-        "braid_nonlin_cy": {
+        "_paper_braid_nonlin_cy": {
           "type": "proposed",
           "behavior_cc_h1": 0.4558,
           "neural_cc_h1": 0.8887
         },
-        "braid": {
+        "_paper_braid_auto_nonlin": {
           "type": "proposed",
-          "behavior_cc_h1": 0.8696,
+          "behavior_cc_h1": 0.8693,
           "neural_cc_h1": 0.8913
         }
       }
     },
     "synthetic_spiral_intrinsic": {
-      "description": "BRAID Appendix A.4.1 spiral behavior-manifold simulation intrinsic-dynamics recovery. Table A.3 reports log10 normalized eigenvalue error.",
-      "weight": 0.35,
+      "description": "Paper Appendix A.4.1 spiral behavior-manifold simulation (n_x=n_y=n_z=n_u=2): intrinsic-dynamics recovery (Table A.3, Fig. 2c) and neural/behavior forecasting (Fig. 2b,d). Mean over 10 hidden random systems.",
+      "weight": 0.5,
       "primary_metric": "log10_eigen_error",
       "metrics": {
         "behavior_cc_h1": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "One-step behavior forecast correlation."
+          "description": "One-step-ahead behavior forecast correlation (paper Table 2 'behavior decoding CC')."
         },
         "behavior_cc_h4": {
           "higher_is_better": true,
-          "coefficient": 0.7,
-          "description": "Four-step behavior forecast correlation."
+          "coefficient": 0.6,
+          "description": "Four-step-ahead behavior forecast correlation."
         },
         "behavior_cc_h8": {
           "higher_is_better": true,
           "coefficient": 0.4,
-          "description": "Eight-step behavior forecast correlation."
+          "description": "Eight-step-ahead behavior forecast correlation."
         },
         "behavior_cc_h16": {
           "higher_is_better": true,
-          "coefficient": 0.3,
-          "description": "Sixteen-step behavior forecast correlation."
-        },
-        "behavior_r2_h1": {
-          "higher_is_better": true,
           "coefficient": 0.4,
-          "description": "One-step behavior forecast coefficient of determination."
-        },
-        "behavior_r2_h4": {
-          "higher_is_better": true,
-          "coefficient": 0.3,
-          "description": "Four-step behavior forecast coefficient of determination."
-        },
-        "behavior_r2_h8": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Eight-step behavior forecast coefficient of determination."
-        },
-        "behavior_r2_h16": {
-          "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Sixteen-step behavior forecast coefficient of determination."
+          "description": "Sixteen-step-ahead behavior forecast correlation (paper Fig. 2d,h forecasting)."
         },
         "neural_cc_h1": {
           "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "One-step neural forecast correlation."
+          "coefficient": 0.6,
+          "description": "One-step-ahead neural forecast correlation (paper Table 2 'neural prediction CC')."
         },
         "neural_cc_h4": {
           "higher_is_better": true,
-          "coefficient": 0.3,
-          "description": "Four-step neural forecast correlation."
+          "coefficient": 0.4,
+          "description": "Four-step-ahead neural forecast correlation."
         },
         "neural_cc_h8": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Eight-step neural forecast correlation."
+          "coefficient": 0.3,
+          "description": "Eight-step-ahead neural forecast correlation."
         },
         "neural_cc_h16": {
           "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Sixteen-step neural forecast correlation."
+          "coefficient": 0.3,
+          "description": "Sixteen-step-ahead neural forecast correlation."
+        },
+        "behavior_r2_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "One-step-ahead behavior forecast R^2 (clipped to [-1, 1] per system)."
+        },
+        "behavior_r2_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Four-step-ahead behavior forecast R^2."
+        },
+        "behavior_r2_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Eight-step-ahead behavior forecast R^2."
+        },
+        "behavior_r2_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Sixteen-step-ahead behavior forecast R^2."
         },
         "neural_r2_h1": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "One-step neural forecast coefficient of determination."
+          "coefficient": 0.1,
+          "description": "One-step-ahead neural forecast R^2 (clipped to [-1, 1] per system)."
         },
         "neural_r2_h4": {
           "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Four-step neural forecast coefficient of determination."
+          "coefficient": 0.05,
+          "description": "Four-step-ahead neural forecast R^2."
         },
         "neural_r2_h8": {
           "higher_is_better": true,
-          "coefficient": 0.1,
-          "description": "Eight-step neural forecast coefficient of determination."
+          "coefficient": 0.05,
+          "description": "Eight-step-ahead neural forecast R^2."
         },
         "neural_r2_h16": {
           "higher_is_better": true,
-          "coefficient": 0.08,
-          "description": "Sixteen-step neural forecast coefficient of determination."
+          "coefficient": 0.05,
+          "description": "Sixteen-step-ahead neural forecast R^2."
         },
         "log10_eigen_error": {
           "higher_is_better": false,
-          "coefficient": -0.5,
-          "description": "Log10 normalized error between recovered and true intrinsic transition eigenvalues."
+          "coefficient": 2.0,
+          "description": "log10 normalized eigenvalue error (paper eq. A.10) of the input-free transition implied by the method's own neural forecasts, clipped to [-3, 1] per system; failed runs get +1."
         }
       },
       "results": {
-        "dpad": {
-          "type": "baseline",
-          "log10_eigen_error": 0.0357
-        },
         "braid": {
           "type": "proposed",
           "log10_eigen_error": -1.3963
+        },
+        "linear_braid": {
+          "type": "baseline"
+        },
+        "dpad": {
+          "type": "baseline"
+        },
+        "braid_no_fw": {
+          "type": "baseline"
+        },
+        "_paper_braid_without_rnn_fw": {
+          "type": "baseline",
+          "log10_eigen_error": 0.0635
+        },
+        "_paper_dpad_m_step": {
+          "type": "baseline",
+          "log10_eigen_error": 0.0357
+        },
+        "_paper_dpad_input_m_step": {
+          "type": "baseline",
+          "log10_eigen_error": -0.6512
         }
       }
     }

@@ -231,3 +231,7 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+
+# Benchmark data and hidden test answers are agent-authored and small: tracked.
+!data/benchmark/*/*.npz
+!eval/test/answers/*/*.npz

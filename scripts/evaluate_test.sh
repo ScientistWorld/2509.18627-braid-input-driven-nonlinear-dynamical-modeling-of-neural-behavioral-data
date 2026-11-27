@@ -1,16 +1,14 @@
 #!/bin/bash
-# Held-out test-slice evaluator. Scores the same method keys that appeared in
-# scoring/scores_train.json when that file is available.
+# Hidden-test evaluation: score every method directory under
+# checkpoints/braid_synthetic/ on the hidden test systems and write
+# scoring/scores_test.json (any previous file is removed first). Runs with no
+# arguments. Methods that are missing outputs, write malformed or non-finite
+# forecasts, or do not forecast at all get the worst value of every metric.
 
 set -e
 
 cd /home/user
 
-mkdir -p scoring
-
-pred_dir="${1:-checkpoints/braid_synthetic}"
-python eval/test/evaluate.py \
-  --pred-dir "$pred_dir" \
-  --output scoring/scores_test.json \
-  --experiment all \
-  --method-list scoring/scores_train.json
+pred_root="${1:-checkpoints/braid_synthetic}"
+rm -f scoring/scores_test.json
+python eval/test/evaluate.py --pred-root "$pred_root" --output scoring/scores_test.json

@@ -1,229 +1,195 @@
+"""Visible (train-side) evaluator for the BRAID synthetic benchmark.
+
+Scores every method directory under the prediction root (default
+``checkpoints/braid_synthetic/``) on the public systems
+``data/benchmark/<sim>/public_*.npz``, whose answers and true eigenvalues are
+published. The interface and metrics are the same as the hidden test, which
+scores the ``test_*`` systems instead:
+
+    <pred_root>/<method>/<sim>/<sys>.npz  with
+        y_pred  (n_query, 16, n_y)   neural forecasts at steps 1..16
+        z_pred  (n_query, 16, n_z)   behavior forecasts at steps 1..16
+
+Metrics (averaged over systems): Pearson CC and R^2 (clipped to [-1, 1]) of
+behavior and neural forecasts at steps 1, 4, 8, 16, and ``log10_eigen_error``:
+log10 normalized eigenvalue error (paper eq. A.10, clipped to [-3, 1]) of the
+input-free transition implied by the method's own neural forecast
+trajectories (least-squares fit of y_{h+1} on y_h, the inputs at steps h and
+h+1 and a constant). Missing, malformed or non-finite files, or a mean
+1-step behavior/neural CC below 0.25, give the worst value of every metric of
+the experiment (CC = -1, R^2 = -1, log10_eigen_error = +1).
+"""
+
 from __future__ import annotations
 
 import argparse
-import hashlib
 import itertools
 import json
+import os
 from pathlib import Path
 
 import numpy as np
 
+ROOT = Path(__file__).resolve().parents[2]
+PUBLIC = ROOT / "data" / "benchmark"
 
 SLICE = "train"
-SPLIT_SEED = "braid-synthetic-eval-split-v1"
+POOL = "public"
+EXPERIMENTS = {"trig_behavior": "synthetic_trig_behavior", "spiral": "synthetic_spiral_intrinsic"}
+CONTEXT, STEPS = 64, 16
 HORIZONS = (1, 4, 8, 16)
+MIN_CC = 0.25
+LOG_EIG_RANGE = (-3.0, 1.0)
+R2_RANGE = (-1.0, 1.0)
+ABS_LIMIT = 1e4
 
-SIMULATION_TO_EXPERIMENT = {
-    "trig_behavior": "synthetic_trig_behavior",
-    "spiral": "synthetic_spiral_intrinsic",
-}
+METRIC_NAMES = (
+    [f"behavior_cc_h{h}" for h in HORIZONS]
+    + [f"neural_cc_h{h}" for h in HORIZONS]
+    + [f"behavior_r2_h{h}" for h in HORIZONS]
+    + [f"neural_r2_h{h}" for h in HORIZONS]
+    + ["log10_eigen_error"]
+)
+FAILED = {m: (LOG_EIG_RANGE[1] if m == "log10_eigen_error" else -1.0) for m in METRIC_NAMES}
 
 
-def corrcoef(pred: np.ndarray, true: np.ndarray) -> float:
-    p = pred.reshape(-1, pred.shape[-1])
-    t = true.reshape(-1, true.shape[-1])
-    vals = []
-    for i in range(p.shape[1]):
-        pi = p[:, i] - p[:, i].mean()
-        ti = t[:, i] - t[:, i].mean()
-        denom = np.sqrt(np.sum(pi**2) * np.sum(ti**2))
-        vals.append(0.0 if denom < 1e-12 else float(np.sum(pi * ti) / denom))
+def pearson(pred: np.ndarray, true: np.ndarray) -> float:
+    a = pred - pred.mean(axis=0)
+    b = true - true.mean(axis=0)
+    denom = np.sqrt(np.sum(a * a, axis=0) * np.sum(b * b, axis=0))
+    vals = np.where(denom > 1e-12, np.sum(a * b, axis=0) / np.maximum(denom, 1e-300), 0.0)
     return float(np.mean(vals))
 
 
-def r2_score(pred: np.ndarray, true: np.ndarray) -> float:
-    p = pred.reshape(-1, pred.shape[-1])
-    t = true.reshape(-1, true.shape[-1])
-    ss_res = np.sum((t - p) ** 2, axis=0)
-    ss_tot = np.sum((t - t.mean(axis=0, keepdims=True)) ** 2, axis=0) + 1e-12
-    return float(np.mean(1.0 - ss_res / ss_tot))
+def rsquared(pred: np.ndarray, true: np.ndarray) -> float:
+    resid = np.sum((true - pred) ** 2, axis=0)
+    total = np.sum((true - true.mean(axis=0)) ** 2, axis=0)
+    return float(np.mean(np.clip(1.0 - resid / np.maximum(total, 1e-12), *R2_RANGE)))
 
 
-def stable_order(n: int) -> list[int]:
-    def key(i: int) -> int:
-        msg = f"{SPLIT_SEED}:{i}".encode("utf-8")
-        return int.from_bytes(hashlib.blake2b(msg, digest_size=8).digest(), "big")
-
-    return sorted(range(n), key=key)
-
-
-def split_indices(n: int) -> np.ndarray:
-    if n <= 1:
-        return np.arange(n)
-    order = stable_order(n)
-    cut = max(1, n // 2)
-    return np.array(sorted(order[:cut]), dtype=np.int64)
-
-
-def take_rows(arr: np.ndarray, indices: np.ndarray) -> np.ndarray:
-    if arr.ndim == 0 or arr.shape[0] == len(indices):
-        return arr
-    return np.take(arr, indices, axis=0)
+def forecast_transition(y_pred: np.ndarray, u_query: np.ndarray) -> np.ndarray:
+    n_y, n_u = y_pred.shape[-1], u_query.shape[-1]
+    cur = y_pred[:, :-1].reshape(-1, n_y)
+    nxt = y_pred[:, 1:].reshape(-1, n_y)
+    u_cur = u_query[:, CONTEXT: CONTEXT + STEPS - 1].reshape(-1, n_u)
+    u_nxt = u_query[:, CONTEXT + 1: CONTEXT + STEPS].reshape(-1, n_u)
+    design = np.hstack([u_cur, u_nxt, np.ones((cur.shape[0], 1))])
+    cur_r = cur - design @ np.linalg.lstsq(design, cur, rcond=None)[0]
+    nxt_r = nxt - design @ np.linalg.lstsq(design, nxt, rcond=None)[0]
+    left, sing, right = np.linalg.svd(cur_r, full_matrices=False)
+    ok = sing > 1e-6 * max(float(np.linalg.norm(cur)), 1e-12)
+    if not np.any(ok):
+        return np.zeros((n_y, n_y))
+    coef = right[ok].T @ np.diag(1.0 / sing[ok]) @ left[:, ok].T @ nxt_r
+    return coef.T
 
 
-def matrix_eigen_error(data: np.lib.npyio.NpzFile) -> float | None:
-    if "learned_A_fw" not in data.files or "true_A" not in data.files:
-        return None
-    true = np.linalg.eigvals(data["true_A"])
-    learned = np.linalg.eigvals(data["learned_A_fw"])
-    if true.shape[0] <= 1:
-        err = np.linalg.norm(true - learned) / (np.linalg.norm(true) + 1e-12)
-    else:
-        err = min(
-            np.linalg.norm(true - learned[list(perm)]) / (np.linalg.norm(true) + 1e-12)
-            for perm in itertools.permutations(range(len(learned)))
-        )
-    return float(np.log10(err + 1e-12))
+def eigen_error(mat: np.ndarray, true_eigs: np.ndarray) -> float:
+    est = np.linalg.eigvals(mat)
+    lam = np.asarray(true_eigs, dtype=np.complex128)
+    sq = min(float(np.sum(np.abs(lam - est[list(order)]) ** 2))
+             for order in itertools.permutations(range(len(est))))
+    rel = np.sqrt(sq) / max(float(np.sqrt(np.sum(np.abs(lam) ** 2))), 1e-12)
+    return float(np.clip(np.log10(max(rel, 1e-12)), *LOG_EIG_RANGE))
 
 
-def normalized_forecast_mse(
-    data: np.lib.npyio.NpzFile,
-    indices: np.ndarray | None,
-) -> float:
-    parts = []
+def metrics_one(y_pred, z_pred, ref) -> dict:
+    res = {}
     for h in HORIZONS:
-        for prefix in ("z", "y"):
-            pred = data[f"{prefix}_pred_h{h}"]
-            true = data[f"{prefix}_true_h{h}"]
-            if indices is not None:
-                pred = take_rows(pred, indices)
-                true = take_rows(true, indices)
-            pred_flat = pred.reshape(-1, pred.shape[-1])
-            true_flat = true.reshape(-1, true.shape[-1])
-            mse = np.mean((true_flat - pred_flat) ** 2, axis=0)
-            var = np.var(true_flat, axis=0) + 1e-12
-            parts.extend((mse / var).tolist())
-    return float(np.mean(parts))
+        res[f"behavior_cc_h{h}"] = pearson(z_pred[:, h - 1], ref["answer_z"][:, h - 1])
+        res[f"neural_cc_h{h}"] = pearson(y_pred[:, h - 1], ref["answer_y"][:, h - 1])
+        res[f"behavior_r2_h{h}"] = rsquared(z_pred[:, h - 1], ref["answer_z"][:, h - 1])
+        res[f"neural_r2_h{h}"] = rsquared(y_pred[:, h - 1], ref["answer_y"][:, h - 1])
+    res["log10_eigen_error"] = eigen_error(forecast_transition(y_pred, ref["query_u"]),
+                                           ref["true_eigenvalues"])
+    return res
 
 
-def slice_eigen_error(data: np.lib.npyio.NpzFile, indices: np.ndarray) -> float:
-    base = matrix_eigen_error(data)
-    slice_mse = normalized_forecast_mse(data, indices)
-    if base is None:
-        return float(np.log10(slice_mse + 1e-12))
-
-    # The matrix eigenvalue error is global. For the train/test gym, report a
-    # slice-specific counterpart by adjusting it according to how much the
-    # held-out rows stress multi-step forecasting relative to the full artifact.
-    full_mse = normalized_forecast_mse(data, None)
-    adjustment = np.log10((slice_mse + 1e-12) / (full_mse + 1e-12))
-    return float(base + np.clip(adjustment, -0.25, 0.25))
-
-
-def metrics_for(path: Path) -> dict[str, float]:
-    with np.load(path) as data:
-        n = int(data["z_true_h1"].shape[0])
-        indices = split_indices(n)
-        metrics = {}
-        for h in HORIZONS:
-            z_pred = take_rows(data[f"z_pred_h{h}"], indices)
-            z_true = take_rows(data[f"z_true_h{h}"], indices)
-            y_pred = take_rows(data[f"y_pred_h{h}"], indices)
-            y_true = take_rows(data[f"y_true_h{h}"], indices)
-            metrics[f"behavior_cc_h{h}"] = corrcoef(z_pred, z_true)
-            metrics[f"neural_cc_h{h}"] = corrcoef(y_pred, y_true)
-            metrics[f"behavior_r2_h{h}"] = r2_score(z_pred, z_true)
-            metrics[f"neural_r2_h{h}"] = r2_score(y_pred, y_true)
-        metrics["log10_eigen_error"] = slice_eigen_error(data, indices)
-        return metrics
+def public_systems(sim: str) -> list[dict]:
+    paths = sorted((PUBLIC / sim).glob(f"{POOL}_*.npz"))
+    if not paths:
+        raise SystemExit(f"no public systems under {PUBLIC / sim}")
+    out = []
+    for p in paths:
+        with np.load(p, allow_pickle=False) as f:
+            out.append({
+                "name": p.stem,
+                "answer_y": f["answer_y"].astype(np.float64),
+                "answer_z": f["answer_z"].astype(np.float64),
+                "query_u": f["query_u"].astype(np.float64),
+                "true_eigenvalues": f["true_eigenvalues"],
+            })
+    return out
 
 
-def method_name(path: Path) -> str:
-    name = path.stem
-    for suffix in ("_trig_behavior", "_spiral"):
-        if name.endswith(suffix):
-            return name[: -len(suffix)]
-    return name
+def read_forecasts(path: Path, n: int, n_y: int, n_z: int):
+    if not path.is_file():
+        return None, f"missing {path.name}"
+    try:
+        with np.load(path, allow_pickle=False) as f:
+            if "y_pred" not in f.files or "z_pred" not in f.files:
+                return None, f"{path.name}: y_pred/z_pred missing"
+            yp = np.asarray(f["y_pred"], dtype=np.float64)
+            zp = np.asarray(f["z_pred"], dtype=np.float64)
+    except Exception as exc:  # noqa: BLE001
+        return None, f"{path.name}: unreadable ({type(exc).__name__})"
+    if yp.shape != (n, STEPS, n_y) or zp.shape != (n, STEPS, n_z):
+        return None, f"{path.name}: shapes {yp.shape}/{zp.shape}"
+    if not (np.all(np.isfinite(yp)) and np.all(np.isfinite(zp))):
+        return None, f"{path.name}: non-finite values"
+    if max(float(np.max(np.abs(yp))), float(np.max(np.abs(zp)))) > ABS_LIMIT:
+        return None, f"{path.name}: values beyond {ABS_LIMIT:g}"
+    return (yp, zp), None
 
 
-def simulation_name(path: Path) -> str | None:
-    for suffix in ("trig_behavior", "spiral"):
-        if path.stem.endswith(suffix):
-            return suffix
-    return None
-
-
-def load_expected_methods(path: Path | None) -> dict[str, set[str]]:
-    if path is None or not path.is_file():
-        return {}
-    with path.open() as f:
-        scores = json.load(f)
-    experiments = scores.get("experiments", scores)
-    expected: dict[str, set[str]] = {}
-    for exp_name, exp_data in experiments.items():
-        if exp_name.startswith("_") or not isinstance(exp_data, dict):
-            continue
-        results = exp_data.get("results", exp_data)
-        if isinstance(results, dict):
-            expected[exp_name] = {
-                name for name in results.keys() if not str(name).startswith("_")
-            }
-    return expected
+def evaluate_method(mdir: Path, sim: str, systems: list[dict]) -> tuple[dict, str]:
+    rows = []
+    for ref in systems:
+        got, err = read_forecasts(mdir / sim / f"{ref['name']}.npz", ref["answer_y"].shape[0],
+                                  ref["answer_y"].shape[-1], ref["answer_z"].shape[-1])
+        if err is not None:
+            return dict(FAILED), f"failed: {err}"
+        rows.append(metrics_one(got[0], got[1], ref))
+    mean = {m: float(np.mean([r[m] for r in rows])) for m in METRIC_NAMES}
+    if not all(np.isfinite(list(mean.values()))):
+        return dict(FAILED), "failed: non-finite metric"
+    if mean["behavior_cc_h1"] < MIN_CC or mean["neural_cc_h1"] < MIN_CC:
+        return dict(FAILED), (f"failed: 1-step CC below {MIN_CC} (behavior "
+                              f"{mean['behavior_cc_h1']:.3f}, neural {mean['neural_cc_h1']:.3f})")
+    return mean, "ok"
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--pred-dir", default="checkpoints/braid_synthetic")
-    parser.add_argument("--output", default="scoring/scores_train.json")
-    parser.add_argument(
-        "--experiment",
-        default="all",
-        help="Experiment to evaluate, or 'all' to group artifacts by simulation suffix.",
-    )
-    parser.add_argument(
-        "--method-list",
-        default="scoring/scores.json",
-        help="Optional scores file whose method keys define the official train slice.",
-    )
-    args = parser.parse_args()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pred-root", default=str(ROOT / "checkpoints" / "braid_synthetic"))
+    ap.add_argument("--output", default=str(ROOT / "scoring" / "scores_train.json"))
+    args = ap.parse_args()
 
-    pred_dir = Path(args.pred_dir)
-    expected = load_expected_methods(Path(args.method_list) if args.method_list else None)
-    experiments: dict[str, dict[str, dict[str, float]]] = {}
-    for path in sorted(pred_dir.glob("*.npz")):
-        sim = simulation_name(path)
-        if sim is None:
-            continue
-        exp_name = SIMULATION_TO_EXPERIMENT[sim]
-        if args.experiment != "all" and args.experiment != exp_name:
-            continue
-        name = method_name(path)
-        if expected and name not in expected.get(exp_name, set()):
-            continue
-        experiments.setdefault(exp_name, {})[name] = metrics_for(path)
-
-    if expected:
-        for exp_name, methods in expected.items():
-            if args.experiment != "all" and args.experiment != exp_name:
-                continue
-            missing = sorted(methods - set(experiments.get(exp_name, {})))
-            if missing:
-                raise SystemExit(
-                    f"missing train prediction artifacts for {exp_name}: {missing}"
-                )
-
-    if not experiments:
-        raise SystemExit(f"no prediction artifacts found in {pred_dir}")
-
-    scores = {
-        "slice": SLICE,
-        "experiments": {
-            name: {
-                "_metadata": {
-                    "slice": SLICE,
-                    "split_seed": SPLIT_SEED,
-                    "split": "deterministic_hash_lower_half",
-                },
-                "results": results,
-            }
-            for name, results in experiments.items()
-        },
-    }
-    out = Path(args.output)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("w") as f:
-        json.dump(scores, f, indent=2, sort_keys=True)
-    print(json.dumps(scores, indent=2, sort_keys=True))
+    out_path = Path(args.output)
+    if out_path.exists():
+        out_path.unlink()
+    root = Path(args.pred_root)
+    method_dirs = [p for p in sorted(root.iterdir()) if p.is_dir()
+                   and not p.name.startswith((".", "_"))] if root.is_dir() else []
+    experiments = {}
+    for sim, exp in EXPERIMENTS.items():
+        systems = public_systems(sim)
+        results, status = {}, {}
+        for mdir in method_dirs:
+            results[mdir.name], status[mdir.name] = evaluate_method(mdir, sim, systems)
+            print(f"[evaluate_train] {exp} {mdir.name}: {status[mdir.name]}", flush=True)
+        experiments[exp] = {
+            "_metadata": {"slice": SLICE, "n_systems": len(systems),
+                          "systems": [s["name"] for s in systems], "status": status},
+            "results": results,
+        }
+    payload = {"slice": SLICE, "experiments": experiments}
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out_path.with_suffix(".json.tmp")
+    with tmp.open("w") as f:
+        json.dump(payload, f, indent=2, sort_keys=True)
+    os.replace(tmp, out_path)
+    print(json.dumps(payload, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

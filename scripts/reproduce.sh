@@ -1,26 +1,23 @@
 #!/bin/bash
-# Reproduce the paper's results end-to-end.
-#
-# This script runs inside the compute container and should call
-# scripts/baseline.sh and scripts/method.sh to run baselines and
-# the paper's method, each of which calls scripts/evaluate.sh.
-#
-# Assumes:
-#   - Container is built (environment/container.sif)
-#   - Data and models are downloaded (via scripts/download.sh)
-#   - Working directory is /home/user
-#
-# This is the "gold standard" reproduction — 
-# You do not need to run this, but keep this in good shape
-# so other agents can easily run a full loop of reproduction and get the paper's numbers.
+# Reproduce the reference end to end: BRAID and its baselines on every
+# benchmark system, then the train-side and (where present) hidden-test scores.
+# Runs inside the compute container (GPU recommended), workspace at /home/user.
 
 set -e
 
 cd /home/user
 
+if [ ! -f data/benchmark/manifest.json ]; then
+  echo "data/benchmark/ is missing (it is tracked in git; see scripts/download.sh)" >&2
+  exit 1
+fi
+
 rm -rf checkpoints/braid_synthetic
 mkdir -p checkpoints/braid_synthetic
 
-bash scripts/baseline.sh dpad
 bash scripts/method.sh
-bash scripts/evaluate.sh checkpoints/braid_synthetic
+bash scripts/baseline.sh all
+bash scripts/evaluate_train.sh
+if [ -f eval/test/evaluate.py ]; then
+  bash scripts/evaluate_test.sh
+fi

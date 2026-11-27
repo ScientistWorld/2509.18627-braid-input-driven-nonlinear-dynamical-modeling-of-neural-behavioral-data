@@ -1,33 +1,25 @@
 #!/bin/bash
-# Run the paper's proposed method.
+# Run the paper's method: BRAID stage 1 with a nonlinear behavior decoder
+# (Table 2 "BRAID Nonlin Cz"), state dimension = ground truth, m-step loss with
+# m = 1..5, Adam lr 1e-3, batch 32, up to 2500 epochs with early stopping
+# (patience 200) for both stage 1a and stage 1b. Trains one model per
+# benchmark system (public and test pools) and writes the query forecasts to
+# checkpoints/braid_synthetic/braid/, then scores the public systems.
 #
-# This script trains/runs the paper's method using code in method/.
-#
-# Usage:
-#   bash scripts/method.sh
+# Usage: bash scripts/method.sh
 
 set -e
 
 cd /home/user
+export PYTHONPATH=/home/user
+export CUBLAS_WORKSPACE_CONFIG=:4096:8
 
 python -m method.train \
   --variant braid \
-  --simulation trig_behavior \
-  --output-dir checkpoints/braid_synthetic \
-  --seed 0 \
-  --state-dim 1 \
-  --stage1-dim 1 \
-  --horizons 1,2,3,4,5 \
-  --epochs "${BRAID_EPOCHS:-450}"
+  --name braid \
+  --seeds 0 \
+  --out-root checkpoints/braid_synthetic \
+  --epochs 2500 \
+  --patience 200
 
-python -m method.train \
-  --variant braid \
-  --simulation spiral \
-  --output-dir checkpoints/braid_synthetic \
-  --seed 0 \
-  --state-dim 2 \
-  --stage1-dim 2 \
-  --horizons 1,2,3,4,5 \
-  --epochs "${BRAID_EPOCHS:-450}"
-
-bash scripts/evaluate.sh checkpoints/braid_synthetic
+bash scripts/evaluate.sh
