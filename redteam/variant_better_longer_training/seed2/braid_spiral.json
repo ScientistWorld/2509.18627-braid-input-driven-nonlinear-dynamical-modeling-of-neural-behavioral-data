@@ -1,0 +1,12 @@
+{
+  "mode": "reference",
+  "simulation": "spiral",
+  "torch_seed": 2,
+  "data_seed": 0,
+  "epochs": 2500,
+  "patience": 200,
+  "n_train_sequences": 67,
+  "stage1_val_mse": 0.14227032661437988,
+  "stage1b_val_mse": 0.02673693373799324,
+  "device": "cuda"
+}

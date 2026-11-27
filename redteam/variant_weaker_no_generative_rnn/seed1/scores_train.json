@@ -1,0 +1,80 @@
+{
+  "experiments": {
+    "synthetic_spiral_intrinsic": {
+      "_metadata": {
+        "slice": "train",
+        "split": "deterministic_hash_lower_half",
+        "split_seed": "braid-synthetic-eval-split-v1"
+      },
+      "results": {
+        "braid": {
+          "behavior_cc_h1": 0.8816550970077515,
+          "behavior_cc_h16": 0.8156628906726837,
+          "behavior_cc_h4": 0.8771414458751678,
+          "behavior_cc_h8": 0.8440663814544678,
+          "behavior_r2_h1": 0.7767703533172607,
+          "behavior_r2_h16": 0.671855628490448,
+          "behavior_r2_h4": 0.7726787328720093,
+          "behavior_r2_h8": 0.7190724611282349,
+          "log10_eigen_error": -1.2787062182783795,
+          "neural_cc_h1": 0.9624380767345428,
+          "neural_cc_h16": 0.9565927982330322,
+          "neural_cc_h4": 0.9666672348976135,
+          "neural_cc_h8": 0.9644205272197723,
+          "neural_r2_h1": 0.821136474609375,
+          "neural_r2_h16": 0.7581624984741211,
+          "neural_r2_h4": 0.7978819608688354,
+          "neural_r2_h8": 0.777198314666748
+        }
+      }
+    },
+    "synthetic_trig_behavior": {
+      "_metadata": {
+        "slice": "train",
+        "split": "deterministic_hash_lower_half",
+        "split_seed": "braid-synthetic-eval-split-v1"
+      },
+      "results": {
+        "braid": {
+          "behavior_cc_h1": 0.9551656246185303,
+          "behavior_cc_h16": 0.9568323493003845,
+          "behavior_cc_h4": 0.956687867641449,
+          "behavior_cc_h8": 0.9557337164878845,
+          "behavior_r2_h1": 0.9115068316459656,
+          "behavior_r2_h16": 0.9153008460998535,
+          "behavior_r2_h4": 0.9145607948303223,
+          "behavior_r2_h8": 0.9129564762115479,
+          "log10_eigen_error": -1.6812199374909937,
+          "neural_cc_h1": 0.5656273365020752,
+          "neural_cc_h16": 0.5807619094848633,
+          "neural_cc_h4": 0.5741848349571228,
+          "neural_cc_h8": 0.5750119686126709,
+          "neural_r2_h1": 0.31153053045272827,
+          "neural_r2_h16": 0.32829082012176514,
+          "neural_r2_h4": 0.322087824344635,
+          "neural_r2_h8": 0.32286983728408813
+        },
+        "dpad": {
+          "behavior_cc_h1": 0.5511638522148132,
+          "behavior_cc_h16": 0.1327076256275177,
+          "behavior_cc_h4": 0.39544641971588135,
+          "behavior_cc_h8": 0.2726556658744812,
+          "behavior_r2_h1": 0.3021889925003052,
+          "behavior_r2_h16": -0.07548320293426514,
+          "behavior_r2_h4": 0.1469358205795288,
+          "behavior_r2_h8": 0.03808313608169556,
+          "log10_eigen_error": 0.34954982844597626,
+          "neural_cc_h1": 0.3603456914424896,
+          "neural_cc_h16": 0.07152744382619858,
+          "neural_cc_h4": 0.28916600346565247,
+          "neural_cc_h8": 0.2007327526807785,
+          "neural_r2_h1": -0.12956488132476807,
+          "neural_r2_h16": -0.02915656566619873,
+          "neural_r2_h4": -0.015425801277160645,
+          "neural_r2_h8": -0.021424412727355957
+        }
+      }
+    }
+  },
+  "slice": "train"
+}

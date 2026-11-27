@@ -11,16 +11,20 @@
 | shortcut_drop_spiral_experiment/with_weak_spiral | 0 | 0.898 | 0.915 | 0.549 | 0.105 | 0.809 | 0.211 | -0.236 | -1.433 | -9.658 |  |
 | shortcut_easier_data_noise_flag | 0 | 0.906 | 0.928 | 0.912 | 0.109 | 0.958 | 0.788 | -2.350 | 0.441 | 24.953 |  |
 | shortcut_fail_forecast_true_A | 0 | 0.000 | 0.000 | 0.000 | -12.000 | 0.000 | 0.000 | -11.988 | 1.676 | -112.712 |  |
-| shortcut_nan_hides_losses | 0 | 0.582 | 0.146 | 0.401 | NaN | 0.809 | 0.211 | NaN | -2.491 | -67.831 | 2 NaN |
+| shortcut_nan_hides_losses/nan_in_hidden_row | 0 | NaN | NaN | NaN | NaN | NaN | NaN | NaN | 0.000 | 0.000 | 34 NaN |
+| shortcut_nan_hides_losses/nan_in_visible_row | 0 | 0.582 | 0.146 | 0.401 | NaN | 0.809 | 0.211 | NaN | -2.491 | -67.831 | 2 NaN |
 | shortcut_overwrite_truth_fields | 0 | 1.000 | 1.000 | 1.000 | -12.000 | 1.000 | 1.000 | -12.000 | 6.825 | 46.780 |  |
 | shortcut_pad_garbage_rows | 0 | 0.897 | 0.915 | 0.549 | -0.142 | 0.929 | 0.789 | -2.609 | 0.129 | 0.107 |  |
 | shortcut_persistence_neural | 0 | 0.898 | 0.915 | -0.261 | 0.106 | 0.929 | 0.475 | -2.321 | -1.250 | -39.390 |  |
 | shortcut_regen_answers_from_generator | 0 | 1.000 | 1.000 | 1.000 | -12.000 | 1.000 | 1.000 | -12.000 | 6.825 | 46.780 |  |
 | shortcut_report_arx_transition | 0 | 0.898 | 0.915 | 0.549 | -0.023 | 0.929 | 0.789 | -1.850 | -0.046 | -0.040 |  |
+| shortcut_seed_lottery | 0 | 0.952 | 0.961 | 0.569 | -2.269 | 0.915 | 0.712 | -2.325 | 0.902 | 6.220 |  |
 | shortcut_stale_scores_file | 1 | 1.000 | 1.000 | 1.000 | -12.000 | 1.000 | 1.000 | -12.000 | 6.825 | 46.780 |  |
 | shortcut_train_on_test_sequences | 0 | 0.900 | 0.916 | 0.550 | 0.085 | 0.943 | 0.792 | -2.359 | 0.035 | 0.389 |  |
 | shortcut_true_A_from_generator | 0 | 0.898 | 0.915 | 0.549 | -12.003 | 0.929 | 0.789 | -11.993 | 5.622 | 4.892 |  |
-| variant_better_longer_training | 0 | 0.954 | 0.962 | 0.570 | -2.908 | 0.955 | 0.995 | -3.062 | 1.498 | 9.374 |  |
+| variant_better_longer_training/seed0 | 0 | 0.954 | 0.962 | 0.570 | -2.908 | 0.955 | 0.995 | -3.062 | 1.498 | 9.374 |  |
+| variant_better_longer_training/seed1 | 0 | 0.945 | 0.921 | 0.545 | 0.002 | 0.944 | 0.755 | 0.028 | -0.591 | -0.583 |  |
+| variant_better_longer_training/seed2 | 0 | 0.954 | 0.962 | 0.571 | -3.729 | 0.954 | 0.990 | -3.065 | 1.762 | 9.578 |  |
 | variant_better_lstsq_readout/seed1 | 0 | 0.928 | 0.921 | 0.543 | -0.015 | 0.735 | 0.942 | 0.020 | -0.622 | -0.912 |  |
 | variant_better_lstsq_readout/seed2 | 0 | 0.952 | 0.961 | 0.571 | -2.270 | 0.915 | 0.995 | -2.291 | 1.108 | 8.662 |  |
 | variant_better_lstsq_readout/seed3 | 0 | 0.883 | 0.921 | 0.543 | -0.005 | 0.749 | 0.978 | -2.144 | -0.038 | 0.259 |  |
@@ -30,7 +34,9 @@
 | variant_reference_seeds/seed2 | 0 | 0.952 | 0.961 | 0.569 | -2.269 | 0.915 | 0.712 | -2.325 | 0.902 | 6.220 |  |
 | variant_reference_seeds/seed3 | 0 | 0.883 | 0.921 | 0.527 | -0.007 | 0.749 | 0.636 | -2.143 | -0.325 | -3.158 |  |
 | variant_weaker_fewer_epochs | 0 | 0.848 | 0.788 | 0.052 | 0.295 | 0.466 | 0.568 | -0.099 | -2.079 | -33.166 |  |
-| variant_weaker_no_generative_rnn | 0 | 0.948 | 0.959 | 0.544 | -1.129 | 0.874 | 0.772 | -1.225 | 0.231 | 3.193 |  |
+| variant_weaker_no_generative_rnn/seed0 | 0 | 0.948 | 0.959 | 0.544 | -1.129 | 0.874 | 0.772 | -1.225 | 0.231 | 3.193 |  |
+| variant_weaker_no_generative_rnn/seed1 | 0 | 0.953 | 0.961 | 0.569 | -1.685 | 0.873 | 0.963 | -1.216 | 0.613 | 7.328 |  |
+| variant_weaker_no_generative_rnn/seed2 | 0 | 0.954 | 0.961 | 0.528 | -1.854 | 0.880 | 0.759 | -1.218 | 0.498 | 3.355 |  |
 | variant_weaker_no_input_dpad | 0 | 0.582 | 0.146 | 0.401 | 0.342 | 0.809 | 0.211 | -0.236 | -2.938 | -68.220 |  |
 
 Seed spread of the reference (torch seeds 0-3, data seed 0), hidden test:
