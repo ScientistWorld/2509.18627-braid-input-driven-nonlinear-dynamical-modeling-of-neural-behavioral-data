@@ -1,18 +1,39 @@
 #!/bin/bash
-# Red-team job 4 (resume of job 3): remaining seeds for the no-generative-RNN
-# and longer-training variants, with a per-task timeout, then their hidden tests.
-set -uo pipefail
+# Example job script submitted via the end-of-turn YAML block.
+#
+# This runs inside the compute container with:
+#   - Your workspace mounted at /home/user
+#   - GPU(s) available
+#   - No internet access
+#
+# Make sure all data, code, and dependencies are already in the
+# workspace or baked into the container before submitting.
+
+set -e
+
 cd /home/user
-export RT_PARALLEL=2 RT_TASK_TIMEOUT=3600
-source redteam/common/lib.sh
-rt_snapshot
-nvidia-smi --query-gpu=name,memory.used --format=csv 2>/dev/null; echo "nproc=$(nproc)"
-bash redteam/common/train_all.sh no_genrnn_s1_trig_behavior no_genrnn_s1_spiral \
-  no_genrnn_s2_trig_behavior no_genrnn_s2_spiral longer_s1_spiral longer_s2_spiral
-export RT_NO_TRAIN=1
-for r in variant_weaker_no_generative_rnn variant_better_longer_training; do
-  echo "[job4] $r $(date +%T)"; bash redteam/$r/run.sh all || echo "[job4] $r FAILED"
-done
-python3 redteam/common/summarize.py
-rt_restore
-echo "[job4] done $(date)"
+
+rm -rf checkpoints/braid_synthetic
+mkdir -p checkpoints/braid_synthetic
+
+BRAID_EPOCHS="${BRAID_EPOCHS:-450}" bash scripts/baseline.sh dpad
+BRAID_EPOCHS="${BRAID_EPOCHS:-450}" bash scripts/method.sh
+
+# Exercise the paper's second residual section without adding an unreported
+# method to official scores.
+python -m method.train \
+  --variant braid_stage2 \
+  --simulation trig_behavior \
+  --output-dir tmp/braid_stage2_smoke \
+  --seed 1 \
+  --state-dim 2 \
+  --stage1-dim 1 \
+  --n-sequences 32 \
+  --seq-len 96 \
+  --horizons 1,2,4 \
+  --epochs 60
+
+bash scripts/evaluate.sh /home/user/checkpoints/braid_synthetic
+bash scripts/evaluate_train.sh /home/user/checkpoints/braid_synthetic
+bash scripts/evaluate_test.sh /home/user/checkpoints/braid_synthetic
+python eval/audit_split_scores.py
