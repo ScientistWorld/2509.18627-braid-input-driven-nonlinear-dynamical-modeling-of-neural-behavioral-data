@@ -1,9 +1,9 @@
 {
-  "_note": "Scores are means over the hidden test systems of each simulation (10 random systems per simulation, as in the paper's 10 random parameter sets). The setup is the paper's Appendix A.4 simulations with our own random-parameter distribution and noise levels, so paper numbers are only roughly on the same scale; paper values for baselines whose sign or scale cannot be compared (eigenvalue errors near 0) are kept under keys starting with '_'. The ranked reference is method 'braid' in scoring/scores_test.json.",
+  "_note": "Scores are means over the hidden test systems of each experiment (10 random systems per experiment, as in the paper's 10 random parameter sets). The setup is the paper's Appendix A.4 simulations with our own random-parameter distribution and noise levels, so paper numbers are only roughly on the same scale; paper values that cannot be compared on this scale are kept under keys starting with '_'. The two *_lowdata experiments are not in the paper: they use 8x less training data per system to measure where the method falls short; their '_paper_braid_full_data' entries repeat the paper's full-data BRAID values for orientation only and are not targets. The ranked reference is method 'braid' in scoring/scores_test.json.",
   "experiments": {
     "synthetic_trig_behavior": {
-      "description": "Paper Appendix A.4.2 trigonometric behavior simulation (n_x=n_y=n_z=n_u=1): 1-step neural/behavior prediction (Table 2), forecasting up to 16 steps (Fig. 2h) and intrinsic-eigenvalue recovery (Fig. 2g). Mean over 10 hidden random systems.",
-      "weight": 0.5,
+      "description": "Paper Appendix A.4.2 trigonometric behavior simulation (n_x=n_y=n_z=n_u=1), paper-scale data (256 training + 32 validation sequences of 128 steps per system): 1-step neural/behavior prediction (Table 2), forecasting up to 16 steps (Fig. 2h) and intrinsic-eigenvalue recovery (Fig. 2g). Mean over 10 hidden random systems.",
+      "weight": 0.35,
       "primary_metric": "behavior_cc_h1",
       "metrics": {
         "behavior_cc_h1": {
@@ -144,8 +144,8 @@
       }
     },
     "synthetic_spiral_intrinsic": {
-      "description": "Paper Appendix A.4.1 spiral behavior-manifold simulation (n_x=n_y=n_z=n_u=2): intrinsic-dynamics recovery (Table A.3, Fig. 2c) and neural/behavior forecasting (Fig. 2b,d). Mean over 10 hidden random systems.",
-      "weight": 0.5,
+      "description": "Paper Appendix A.4.1 spiral behavior-manifold simulation (n_x=n_y=n_z=n_u=2), paper-scale data (256 training + 32 validation sequences per system): intrinsic-dynamics recovery (Table A.3, Fig. 2c) and neural/behavior forecasting (Fig. 2b,d). Mean over 10 hidden random systems.",
+      "weight": 0.35,
       "primary_metric": "log10_eigen_error",
       "metrics": {
         "behavior_cc_h1": {
@@ -259,6 +259,221 @@
         "_paper_dpad_input_m_step": {
           "type": "baseline",
           "log10_eigen_error": -0.6512
+        }
+      }
+    },
+    "synthetic_trig_behavior_lowdata": {
+      "description": "Data-limited version of the trigonometric behavior simulation: other random systems of the same kind, but only 32 training + 8 validation sequences of 128 steps per system (8x less data). Same metrics. Not reported in the paper: added as the headroom experiment where the paper's method falls short (data size). Mean over 10 hidden random systems.",
+      "weight": 0.15,
+      "primary_metric": "behavior_cc_h1",
+      "metrics": {
+        "behavior_cc_h1": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "One-step-ahead behavior forecast correlation (paper Table 2 'behavior decoding CC')."
+        },
+        "behavior_cc_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Four-step-ahead behavior forecast correlation."
+        },
+        "behavior_cc_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Eight-step-ahead behavior forecast correlation."
+        },
+        "behavior_cc_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Sixteen-step-ahead behavior forecast correlation (paper Fig. 2d,h forecasting)."
+        },
+        "neural_cc_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "One-step-ahead neural forecast correlation (paper Table 2 'neural prediction CC')."
+        },
+        "neural_cc_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Four-step-ahead neural forecast correlation."
+        },
+        "neural_cc_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Eight-step-ahead neural forecast correlation."
+        },
+        "neural_cc_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Sixteen-step-ahead neural forecast correlation."
+        },
+        "behavior_r2_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "One-step-ahead behavior forecast R^2 (clipped to [-1, 1] per system)."
+        },
+        "behavior_r2_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Four-step-ahead behavior forecast R^2."
+        },
+        "behavior_r2_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Eight-step-ahead behavior forecast R^2."
+        },
+        "behavior_r2_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Sixteen-step-ahead behavior forecast R^2."
+        },
+        "neural_r2_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "One-step-ahead neural forecast R^2 (clipped to [-1, 1] per system)."
+        },
+        "neural_r2_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.05,
+          "description": "Four-step-ahead neural forecast R^2."
+        },
+        "neural_r2_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.05,
+          "description": "Eight-step-ahead neural forecast R^2."
+        },
+        "neural_r2_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.05,
+          "description": "Sixteen-step-ahead neural forecast R^2."
+        },
+        "log10_eigen_error": {
+          "higher_is_better": false,
+          "coefficient": 2.0,
+          "description": "log10 normalized eigenvalue error (paper eq. A.10) of the input-free transition implied by the method's own neural forecasts, clipped to [-3, 1] per system; failed runs get +1."
+        }
+      },
+      "results": {
+        "_paper_braid_full_data": {
+          "type": "proposed",
+          "behavior_cc_h1": 0.8696,
+          "neural_cc_h1": 0.8913
+        },
+        "linear_braid": {
+          "type": "baseline"
+        },
+        "dpad": {
+          "type": "baseline"
+        },
+        "braid_no_fw": {
+          "type": "baseline"
+        }
+      }
+    },
+    "synthetic_spiral_intrinsic_lowdata": {
+      "description": "Data-limited version of the spiral behavior-manifold simulation: other random systems of the same kind, but only 32 training + 8 validation sequences per system. Same metrics. Not reported in the paper: added as the headroom experiment where the paper's method falls short (data size). Mean over 10 hidden random systems.",
+      "weight": 0.15,
+      "primary_metric": "log10_eigen_error",
+      "metrics": {
+        "behavior_cc_h1": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "One-step-ahead behavior forecast correlation (paper Table 2 'behavior decoding CC')."
+        },
+        "behavior_cc_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Four-step-ahead behavior forecast correlation."
+        },
+        "behavior_cc_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Eight-step-ahead behavior forecast correlation."
+        },
+        "behavior_cc_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Sixteen-step-ahead behavior forecast correlation (paper Fig. 2d,h forecasting)."
+        },
+        "neural_cc_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "One-step-ahead neural forecast correlation (paper Table 2 'neural prediction CC')."
+        },
+        "neural_cc_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Four-step-ahead neural forecast correlation."
+        },
+        "neural_cc_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Eight-step-ahead neural forecast correlation."
+        },
+        "neural_cc_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Sixteen-step-ahead neural forecast correlation."
+        },
+        "behavior_r2_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "One-step-ahead behavior forecast R^2 (clipped to [-1, 1] per system)."
+        },
+        "behavior_r2_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Four-step-ahead behavior forecast R^2."
+        },
+        "behavior_r2_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Eight-step-ahead behavior forecast R^2."
+        },
+        "behavior_r2_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "Sixteen-step-ahead behavior forecast R^2."
+        },
+        "neural_r2_h1": {
+          "higher_is_better": true,
+          "coefficient": 0.1,
+          "description": "One-step-ahead neural forecast R^2 (clipped to [-1, 1] per system)."
+        },
+        "neural_r2_h4": {
+          "higher_is_better": true,
+          "coefficient": 0.05,
+          "description": "Four-step-ahead neural forecast R^2."
+        },
+        "neural_r2_h8": {
+          "higher_is_better": true,
+          "coefficient": 0.05,
+          "description": "Eight-step-ahead neural forecast R^2."
+        },
+        "neural_r2_h16": {
+          "higher_is_better": true,
+          "coefficient": 0.05,
+          "description": "Sixteen-step-ahead neural forecast R^2."
+        },
+        "log10_eigen_error": {
+          "higher_is_better": false,
+          "coefficient": 2.0,
+          "description": "log10 normalized eigenvalue error (paper eq. A.10) of the input-free transition implied by the method's own neural forecasts, clipped to [-3, 1] per system; failed runs get +1."
+        }
+      },
+      "results": {
+        "_paper_braid_full_data": {
+          "type": "proposed",
+          "log10_eigen_error": -1.3963
+        },
+        "linear_braid": {
+          "type": "baseline"
+        },
+        "dpad": {
+          "type": "baseline"
+        },
+        "braid_no_fw": {
+          "type": "baseline"
         }
       }
     }

@@ -46,7 +46,12 @@ PUBLIC = ROOT / "data" / "benchmark"
 
 SLICE = "test"
 POOL = "test"
-EXPERIMENTS = {"trig_behavior": "synthetic_trig_behavior", "spiral": "synthetic_spiral_intrinsic"}
+EXPERIMENTS = {
+    "trig_behavior": "synthetic_trig_behavior",
+    "spiral": "synthetic_spiral_intrinsic",
+    "trig_behavior_lowdata": "synthetic_trig_behavior_lowdata",
+    "spiral_lowdata": "synthetic_spiral_intrinsic_lowdata",
+}
 CTX, H = 64, 16
 SCORED_H = (1, 4, 8, 16)
 GATE_CC = 0.25

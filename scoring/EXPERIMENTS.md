@@ -1,11 +1,19 @@
 # Experiment Overview
 
-Each heading below matches one experiment key in `scoring/scores.json`.
-
-## synthetic_spiral_intrinsic
-
-This experiment tests whether a method can recover intrinsic dynamics in a nonlinear behavior-manifold setting while still forecasting future behavioral and neural observations. It is intended to catch methods that fit observable outputs but fail to preserve the input-free dynamics that make the system interpretable.
+Each heading matches one experiment key in `scoring/scores_test.json` (hidden test systems) and `scoring/scores_train.json` (public systems). Every experiment is the mean over its random systems. Each system is a separate problem, fitted on its own training data. All experiments report the same metrics: behavior and neural forecast correlation and R² at steps 1, 4, 8 and 16, and `log10_eigen_error`.
 
 ## synthetic_trig_behavior
 
-This experiment tests whether a method can forecast nonlinear behavior and neural activity in a measured-input dynamical system. It also includes a no-input reference comparison so improvements in output forecasting can be judged alongside the constraint that intrinsic dynamics should not simply absorb measured-input effects.
+One-dimensional input-driven systems whose behavior is a strongly nonlinear (sinusoidal) function of the latent state. The experiment tests whether a method uses the measured input and captures the nonlinear behavior readout. Methods that ignore the input, or that model behavior linearly, forecast much worse. It also checks that the step-to-step evolution of the neural forecasts follows the system's true intrinsic transition rather than input-driven structure. Paper-scale training data per system.
+
+## synthetic_spiral_intrinsic
+
+Two-dimensional input-driven systems (oscillatory or real-mode) whose behavior lies on a spiral manifold. The primary question is whether a method recovers the input-free intrinsic dynamics, read off its own neural forecast trajectories, while still forecasting behavior on the nonlinear manifold and the neural activity. It catches methods that fit short-horizon observations but evolve their forecasts with the wrong dynamics. Paper-scale training data per system.
+
+## synthetic_trig_behavior_lowdata
+
+Same kind of systems and metrics as `synthetic_trig_behavior`, on other random systems, with 8x less training data per system (32 training and 8 validation sequences). It measures how much of the forecasting accuracy and intrinsic-dynamics recovery a method keeps when data are scarce, as they are in neural recordings. The reference sits clearly below the true-model ceiling here.
+
+## synthetic_spiral_intrinsic_lowdata
+
+Same kind of systems and metrics as `synthetic_spiral_intrinsic`, on other random systems, with 8x less training data per system. It measures sample efficiency of intrinsic-dynamics recovery and manifold forecasting.

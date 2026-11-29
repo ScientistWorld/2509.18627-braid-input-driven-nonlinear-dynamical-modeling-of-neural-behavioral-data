@@ -35,7 +35,12 @@ PUBLIC = ROOT / "data" / "benchmark"
 
 SLICE = "train"
 POOL = "public"
-EXPERIMENTS = {"trig_behavior": "synthetic_trig_behavior", "spiral": "synthetic_spiral_intrinsic"}
+EXPERIMENTS = {
+    "trig_behavior": "synthetic_trig_behavior",
+    "spiral": "synthetic_spiral_intrinsic",
+    "trig_behavior_lowdata": "synthetic_trig_behavior_lowdata",
+    "spiral_lowdata": "synthetic_spiral_intrinsic_lowdata",
+}
 CONTEXT, STEPS = 64, 16
 HORIZONS = (1, 4, 8, 16)
 MIN_CC = 0.25

@@ -1,13 +1,16 @@
 """Loader for the public BRAID synthetic benchmark files in ``data/benchmark/``.
 
-Each simulation (``trig_behavior``, ``spiral``) has several independent systems.
+Four datasets (``SIMS``), each with several independent random systems:
+``trig_behavior`` and ``spiral`` (256 training + 32 validation sequences per
+system) and ``trig_behavior_lowdata`` and ``spiral_lowdata`` (other systems of
+the same two kinds, with only 32 training + 8 validation sequences each).
 ``public_NN`` systems publish the answers of their query windows and the true
 intrinsic eigenvalues (they are what ``scripts/evaluate_train.sh`` scores);
 ``test_NN`` systems publish the same inputs but no answers (they are what the
 hidden test scores). For every system:
 
-    train_y/z/u  (256, 128, d)   training sequences (neural, behavior, input)
-    valid_y/z/u  (32, 128, d)    validation sequences
+    train_y/z/u  (n_train, 128, d)  training sequences (neural, behavior, input)
+    valid_y/z/u  (n_valid, 128, d)  validation sequences
     query_y      (256, 64, n_y)  neural context of each query window
     query_u      (256, 80, n_u)  measured input over the context and 16 steps after it
 
@@ -25,7 +28,7 @@ from pathlib import Path
 import numpy as np
 
 BENCH = Path(__file__).resolve().parent / "benchmark"
-SIMS = ("trig_behavior", "spiral")
+SIMS = ("trig_behavior", "spiral", "trig_behavior_lowdata", "spiral_lowdata")
 CONTEXT = 64
 STEPS = 16
 

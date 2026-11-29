@@ -1,7 +1,7 @@
 # Overview
 
-BRAID models neural and behavioral time series as an input-driven nonlinear latent dynamical system. Its key distinction is learning both a predictor RNN for state inference from neural activity and measured inputs, and a separate generative RNN for multi-step forecasting using future measured inputs.
+The task is to forecast neural activity and behavior of input-driven nonlinear dynamical systems from past neural activity and measured inputs. The forecasts must follow the systems' true input-free (intrinsic) dynamics.
 
-This reproduction focuses on the paper's synthetic trigonometric behavior and spiral behavior-manifold simulations. It evaluates behavior forecasting, neural forecasting, and recovery of intrinsic input-free dynamics from saved prediction artifacts.
+The benchmark reproduces the paper's synthetic simulations (Appendix A.4): a trigonometric behavior readout (1-D latent) and a spiral behavior manifold (2-D latent), each scored as the mean over 10 hidden random systems. A data-limited version of each (8x less training data per system) is scored as well, as the setting where the reference falls short of the true-model ceiling.
 
-The reproduced `core_claim_plus` scope shows that the proposed method outperforms a no-input reference on the trigonometric behavior setting and recovers the intrinsic transition on the spiral setting. The full NHP experiments and the complete simulation matrix are documented as remaining work.
+The reference method is BRAID stage 1 (`briefing/method.md`). Its baselines are DPAD-style no-input forecasting, linear BRAID, and BRAID without the separate generative RNN. The data layout, output format and metrics are in `briefing/evaluation.md`. The rules are in `scoring/CONSTRAINTS.md`.

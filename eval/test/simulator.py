@@ -6,11 +6,18 @@ them. The public files under ``data/benchmark/`` and the hidden answers under
 ``eval/test/answers/`` are both written once by ``build_benchmark.py``; the
 hidden-test evaluator reads the stored answers and never needs to regenerate.
 
-Every random draw comes from a stream keyed by a secret string, the simulation,
+Every random draw comes from a stream keyed by a secret string, the track,
 the pool (``public`` or ``test``), the system index and the data block, so test
 systems cannot be reproduced without this file.
 
-Simulations (state dimension always equals the ground truth, as in the paper):
+Tracks (``TRACKS``): each track is one generator family with its own random
+systems and its own amount of training data. ``trig_behavior`` and ``spiral``
+publish 256 training + 32 validation sequences per system (the paper-scale
+setting); ``trig_behavior_lowdata`` and ``spiral_lowdata`` draw different
+systems from the same families but publish only 32 training + 8 validation
+sequences per system (the data-limited setting).
+
+Generator families (state dimension always equals the ground truth, as in the paper):
 
 * ``trig_behavior`` (A.4.2): n_x = n_y = n_z = n_u = 1. Linear latent dynamics
   driven by a measured input, linear neural readout with a direct input term,
@@ -32,12 +39,17 @@ import numpy as np
 
 SECRET = "493c557c1af4b8a2a8812027a2c96f71-braid-hardened-v2"
 
-SIMS = ("trig_behavior", "spiral")
+FAMILIES = ("trig_behavior", "spiral")
+# track -> (generator family, training sequences, validation sequences) per system
+TRACKS = {
+    "trig_behavior": ("trig_behavior", 256, 32),
+    "spiral": ("spiral", 256, 32),
+    "trig_behavior_lowdata": ("trig_behavior", 32, 8),
+    "spiral_lowdata": ("spiral", 32, 8),
+}
 POOL_SIZES = {"public": 4, "test": 10}
 
 T_TRAIN = 128      # paper Table A.2 sequence length
-N_TRAIN = 256      # training sequences per system
-N_VALID = 32       # validation sequences per system (early stopping)
 CTX = 64           # context length of every query window
 HORIZON = 16       # forecast horizons 1..16 after the context
 N_QUERY = 256      # query windows per system
@@ -88,7 +100,8 @@ def _transition(rng: np.random.Generator, n: int, r_lo: float, r_hi: float,
 
 @dataclass
 class System:
-    sim: str
+    sim: str           # generator family
+    track: str
     pool: str
     index: int
     A: np.ndarray
@@ -164,10 +177,11 @@ def _raw_run(sys_: System, rng: np.random.Generator, n_seq: int, T: int,
     return {"x": X, "u": U, "y": Y, "z": Z}
 
 
-def make_system(sim: str, pool: str, index: int) -> System:
+def make_system(track: str, pool: str, index: int) -> System:
+    sim = TRACKS[track][0]
     d = DIMS[sim]
     nx, ny, nz, nu, nxu = d["nx"], d["ny"], d["nz"], d["nu"], d["nxu"]
-    rng = stream(sim, pool, index, "params")
+    rng = stream(track, pool, index, "params")
 
     if sim == "trig_behavior":
         A = _transition(rng, 1, 0.5, 0.95)
@@ -202,13 +216,13 @@ def make_system(sim: str, pool: str, index: int) -> System:
     kappa = rng.uniform(2.0, 5.0)          # input-driven : noise-driven latent variance
     sig_v = rng.uniform(0.3, 0.45)         # neural observation noise (latent has unit variance)
 
-    sys_ = System(sim, pool, index, A=A, B=B, Cy=Cy, Dy=Dy, Cz=Cz, Dz=Dz, Au=Au, Cu=Cu,
+    sys_ = System(sim, track, pool, index, A=A, B=B, Cy=Cy, Dy=Dy, Cz=Cz, Dz=Dz, Au=Au, Cu=Cu,
                   sig_vu=sig_vu, sig_w=1.0, sig_v=sig_v, sig_eps=np.zeros(nz),
                   beh=dict(beh, nu_sd=1.0))
 
     # --- calibration: unit-variance input, input:noise latent variance kappa,
     # unit average latent variance, behavior noise relative to its signal.
-    cal = stream(sim, pool, index, "calibration")
+    cal = stream(track, pool, index, "calibration")
     run = _raw_run(sys_, cal, CAL_SEQ, CAL_T, with_obs=False)
     u_sd = run["u"].reshape(-1, nu).std(axis=0)
     sys_.Cu = sys_.Cu / u_sd[:, None]
@@ -240,7 +254,7 @@ def make_system(sim: str, pool: str, index: int) -> System:
 
 def simulate_block(sys_: System, block: str, n_seq: int, T: int) -> dict:
     """Standardized float32 arrays for one data block of one system."""
-    run = _raw_run(sys_, stream(sys_.sim, sys_.pool, sys_.index, block), n_seq, T)
+    run = _raw_run(sys_, stream(sys_.track, sys_.pool, sys_.index, block), n_seq, T)
     st = sys_.stats
     return {
         "y": ((run["y"] - st["y_mu"]) / st["y_sd"]).astype(np.float32),
@@ -249,5 +263,5 @@ def simulate_block(sys_: System, block: str, n_seq: int, T: int) -> dict:
     }
 
 
-def systems(sim: str, pool: str) -> list[System]:
-    return [make_system(sim, pool, i) for i in range(POOL_SIZES[pool])]
+def systems(track: str, pool: str) -> list[System]:
+    return [make_system(track, pool, i) for i in range(POOL_SIZES[pool])]

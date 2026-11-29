@@ -26,7 +26,7 @@ import evaluate as E  # noqa: E402
 
 def _behavior(sim: str, p: dict, nu: np.ndarray) -> np.ndarray:
     nub = p["p_beh_s"] * nu / p["p_beh_nu_sd"]
-    if sim == "trig_behavior":
+    if sim.startswith("trig_behavior"):
         return (p["p_beh_a"] * np.sin(nub) + p["p_beh_b"] * nub)[..., None]
     return np.stack([0.5 * nub * np.cos(nub), 0.5 * nub * np.sin(nub)], axis=-1)
 

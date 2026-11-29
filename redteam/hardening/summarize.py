@@ -4,7 +4,7 @@ proxy = sum_exp weight * sum_metric |coefficient| * improvement over the
 reference (method ``braid`` in scoring/scores_test.json), with improvement in
 the metric's better direction. ``/seed-sd`` divides each metric's improvement
 by the reference's standard deviation across seeds 0, 1, 2 (floored at 0.01),
-a stand-in for the unknown spread across ranked attempts.
+a stand-in for the unknown spread across ranked attempts (seeds 0-4 when present).
 
 Also checks that the forecast-implied eigenvalue error equals the paper's
 eig(A_fw) error for the reference, per system.
@@ -33,7 +33,13 @@ SHOW = [("synthetic_trig_behavior", "behavior_cc_h1", "trig bCC1"),
         ("synthetic_spiral_intrinsic", "behavior_cc_h1", "spir bCC1"),
         ("synthetic_spiral_intrinsic", "behavior_cc_h16", "spir bCC16"),
         ("synthetic_spiral_intrinsic", "neural_cc_h1", "spir nCC1"),
-        ("synthetic_spiral_intrinsic", "log10_eigen_error", "spir eig")]
+        ("synthetic_spiral_intrinsic", "log10_eigen_error", "spir eig"),
+        ("synthetic_trig_behavior_lowdata", "behavior_cc_h1", "trigLD bCC1"),
+        ("synthetic_trig_behavior_lowdata", "neural_cc_h1", "trigLD nCC1"),
+        ("synthetic_trig_behavior_lowdata", "log10_eigen_error", "trigLD eig"),
+        ("synthetic_spiral_intrinsic_lowdata", "behavior_cc_h1", "spirLD bCC1"),
+        ("synthetic_spiral_intrinsic_lowdata", "neural_cc_h1", "spirLD nCC1"),
+        ("synthetic_spiral_intrinsic_lowdata", "log10_eigen_error", "spirLD eig")]
 
 
 def load(p):
@@ -72,7 +78,9 @@ def eig_err(mat, lam):
 
 def implied_vs_paper(pred_dir: Path) -> list[str]:
     lines = ["| sim | system | eig(A_fw) error (paper metric) | forecast-implied error (scored) |", "|---|---|---|---|"]
-    for sim in ("trig_behavior", "spiral"):
+    for sim in ("trig_behavior", "spiral", "trig_behavior_lowdata", "spiral_lowdata"):
+        if not (pred_dir / sim / "_meta.json").is_file():
+            continue
         meta = load(pred_dir / sim / "_meta.json")["systems"]
         for name, info in sorted(meta.items()):
             if name.startswith("public"):
@@ -96,7 +104,7 @@ def main():
     off_train = results(load(WS / "scoring" / "scores_train.json"))
     ht, htr = results(hard_test), results(hard_train)
     ref = off_test["braid"]
-    seeds = [off_test["braid"]] + [ht[k] for k in ("braid_seed1", "braid_seed2") if k in ht]
+    seeds = [off_test["braid"]] + [ht[f"braid_seed{k}"] for k in range(1, 10) if f"braid_seed{k}" in ht]
     sd = {exp: {m: (statistics.stdev([s[exp][m] for s in seeds]) if len(seeds) > 1 else 0.0)
                 for m in spec["experiments"][exp]["metrics"]} for exp in spec["experiments"]}
 
@@ -119,7 +127,7 @@ def main():
         shown = " | ".join(f"{cand[e][m]:.3f}" for e, m, _ in SHOW)
         lines.append(f"| {name} | {shown} | {p:+.3f} | |")
 
-    lines += ["", "## Reference seed spread (hidden test, seeds 0-2)", "", "| experiment | metric | sd |", "|---|---|---|"]
+    lines += ["", f"## Reference seed spread (hidden test, {len(seeds)} seeds)", "", "| experiment | metric | sd |", "|---|---|---|"]
     for exp in sd:
         for m, v in sd[exp].items():
             lines.append(f"| {exp} | {m} | {v:.4f} |")

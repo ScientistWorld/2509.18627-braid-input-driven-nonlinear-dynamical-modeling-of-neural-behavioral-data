@@ -1,23 +1,33 @@
-# Method
+# Method (reference implementation)
 
-BRAID learns an input-driven nonlinear latent dynamical model with two complementary recurrent forms.
+The reference is BRAID (Vahidi, Sani & Shanechi), stage 1, as used in the paper's simulations. Code: `method/braid_model.py` and `method/train.py`. Entry point: `scripts/method.sh`.
 
-The predictor-form RNN updates inferred latent state from neural observations and measured inputs:
-
-```text
-x_{k+1|k} = A(x_{k|k-1}) + K(y_k, u_k)
-```
-
-The generative-form RNN forecasts the latent state without new neural observations, using only future measured inputs:
+The model learns an input-driven latent dynamical system in two complementary recurrent forms:
 
 ```text
-x_{k+m|k} = A_fw(x_{k+m-1|k}) + K_fw(u_{k+m-1})
+predictor form    x_{k+1|k} = A(x_{k|k-1}) + K(y_k, u_k)           (infers the state from neural data and inputs)
+generative form   x_{k+m|k} = A_fw(x_{k+m-1|k}) + K_fw(u_{k+m-1})   (propagates it without new neural data)
+readouts          z_hat = C_z(x, u),  y_hat = C_y(x, u)
 ```
 
-Both forms are trained through multi-step-ahead neural-behavioral MSE losses. Transformations may be linear or one-hidden-layer ReLU MLPs with 64 hidden units.
+An m-step-ahead forecast runs the predictor RNN over the neural context, then the generative RNN for m - 1 more steps using only the measured inputs. The intrinsic dynamics are `A_fw`.
 
-The reproduction implements BRAID stage 1, which prioritizes behaviorally relevant neural dynamics. Stage 1a learns `A`, `K`, `A_fw`, `K_fw`, and `C_z` from behavior forecasting losses. Stage 1b freezes those dynamics and learns `C_y` from neural forecasting losses. This is sufficient for the paper's low-dimensional synthetic simulations where the state dimension equals the ground-truth behaviorally relevant dimension.
+Learning (paper Sections 3.1-3.2, Appendix A.1):
 
-The method code also contains a two-section residual variant for higher-dimensional models. The residual section is packaged for smoke testing but is not counted as an additional official scored claim in `scoring/scores.json`.
+- **Stage 1a**: learn `A`, `A_fw`, `K`, `K_fw` and `C_z` by minimizing the sum over m = 1..5 of the m-step-ahead behavior MSE.
+- **Stage 1b**: freeze them, then learn `C_y` by minimizing the m-step-ahead neural MSE.
 
-Baselines are linear BRAID, which keeps the same staged predictor/generative structure but uses linear maps, and a DPAD-style no-input model, which removes measured inputs from the recurrent encoders and decoders.
+Settings follow Table A.2 and the "BRAID Nonlin C_z" configuration of Table 2:
+
+- `C_z` is a one-hidden-layer ReLU MLP with 64 units; every other map is linear.
+- The state dimension equals the ground truth.
+- Adam, learning rate 1e-3, batch 32, sequences of 128 steps.
+- Up to 2500 epochs per stage, with early stopping on the validation sequences (patience 200).
+
+One model is trained per system. `method/train.py` stores the models of all systems of a dataset as batched parameter tensors. Each model has its own data, initialization, batch order, gradient clipping and early stopping, so this is the same computation as training them one by one.
+
+Baselines (`scripts/baseline.sh`), trained the same way:
+
+- `dpad`: no measured input anywhere (DPAD extended with the m-step loss);
+- `linear_braid`: every map linear;
+- `braid_no_fw`: no separate generative RNN; multi-step forecasts reuse the predictor RNN with the neural input set to its mean (paper Table A.3, row 2).
