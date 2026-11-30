@@ -3,4 +3,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Hardening check: build hidden benchmark, smoke test, reference alone at paper budget, baselines, braid seeds 1-4, braid_no_fw seeds 1-2, fewer-epochs, brute force, LGSSM-EM structure-matched probe, restarts, shortcuts through the hidden test; summary + validate."
+notes: "Resume hardening check after worker-node loss (reference + benchmark already done): baselines, braid seeds 1-4, braid_no_fw seeds 1-2, fewer-epochs, brute force, LGSSM-EM probe, restarts, shortcuts through the hidden test; summary + validate."
