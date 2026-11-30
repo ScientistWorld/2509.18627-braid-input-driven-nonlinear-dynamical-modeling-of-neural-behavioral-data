@@ -56,7 +56,7 @@ echo "[run] reference done $(date)"
 
 # 3. Baselines, extra reference seeds, a weaker variant and the brute force in
 #    parallel (they share the GPU; each is one Python process).
-MAXJ=$(nproc); [ "$MAXJ" -ge 1 ] || MAXJ=1
+MAXJ=$(nproc); [ "$MAXJ" -ge 4 ] || MAXJ=4; [ "$MAXJ" -le 6 ] || MAXJ=6
 throttle() { while [ "$(jobs -rp | wc -l)" -ge "$MAXJ" ]; do wait -n || true; done; }
 launch() { local name=$1; shift; throttle; echo "[run] launch $name $(date +%T)"; "$@" > "$L/$name.log" 2>&1 & }
 for v in dpad linear_braid braid_no_fw; do
@@ -66,14 +66,20 @@ trained "$H/braid_seed4" || launch braid_seeds $TRAIN --variant braid --seeds 1,
   --name-template 'braid_seed{seed}' --out-root "$H"
 trained "$H/braid_fewer_epochs" || launch braid_fewer $TRAIN --variant braid --epochs-1a 8 \
   --name braid_fewer_epochs --out-root "$H"
+trained "$H/braid_no_fw_seed2" || launch no_fw_seeds $TRAIN --variant braid_no_fw --seeds 1,2 \
+  --name-template 'braid_no_fw_seed{seed}' --out-root "$H"
 [ -f "$H/brute_force_window_ridge/$LAST/test_09.npz" ] || launch brute \
   python redteam/hardening/variants.py brute --root "$H"
+[ -f "$H/probe_lgssm_em_readout/$LAST/test_09.npz" ] || launch lgssm \
+  python redteam/hardening/variants.py lgssm --root "$H"
 wait || true
-for d in "$R/dpad" "$R/linear_braid" "$R/braid_no_fw" "$H/braid_seed4" "$H/braid_fewer_epochs"; do
+for d in "$R/dpad" "$R/linear_braid" "$R/braid_no_fw" "$H/braid_seed4" "$H/braid_fewer_epochs" \
+         "$H/braid_no_fw_seed2"; do
   trained "$d" && echo "[run] ok $d" || echo "[run] MISSING $d"
 done
 grep -h "\[train\]\|\[brute\]\|Error\|error" "$L"/dpad.log "$L"/linear_braid.log "$L"/braid_no_fw.log \
-  "$L"/braid_seeds.log "$L"/braid_fewer.log "$L"/brute.log 2>/dev/null || true
+  "$L"/braid_seeds.log "$L"/braid_fewer.log "$L"/no_fw_seeds.log "$L"/brute.log "$L"/lgssm.log 2>/dev/null || true
+tail -3 "$L"/lgssm.log 2>/dev/null || true
 echo "[run] parallel phase done $(date)"
 
 # 4. Official scores (reference + baselines) through the gym scripts.
@@ -87,7 +93,7 @@ python redteam/hardening/variants.py restarts --root "$H" --name braid_restarts3
   --seed-dirs "$R/braid,$H/braid_seed1,$H/braid_seed2" || true
 python redteam/hardening/variants.py restarts --root "$H" --name braid_restarts5 \
   --seed-dirs "$R/braid,$H/braid_seed1,$H/braid_seed2,$H/braid_seed3,$H/braid_seed4" || true
-python redteam/hardening/variants.py shortcuts --root "$H" --ref "$R/braid"
+python redteam/hardening/variants.py shortcuts --root "$H" --ref "$R/braid" || echo "[run] shortcuts FAILED"
 
 # 6. Score every hardening run with the unchanged evaluators.
 python eval/train/evaluate.py --pred-root "$H" --output "$L/scores_train.json" > "$L/eval_train.log"
