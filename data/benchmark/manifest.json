@@ -1,0 +1,49 @@
+{
+  "description": "BRAID synthetic benchmark: input-driven neural-behavioral systems.",
+  "simulations": {
+    "trig_behavior": {
+      "nx": 1,
+      "ny": 1,
+      "nz": 1,
+      "nu": 1,
+      "family": "trig_behavior",
+      "n_train_sequences": 256,
+      "n_valid_sequences": 32
+    },
+    "spiral": {
+      "nx": 2,
+      "ny": 2,
+      "nz": 2,
+      "nu": 2,
+      "family": "spiral",
+      "n_train_sequences": 256,
+      "n_valid_sequences": 32
+    },
+    "trig_behavior_lowdata": {
+      "nx": 1,
+      "ny": 1,
+      "nz": 1,
+      "nu": 1,
+      "family": "trig_behavior",
+      "n_train_sequences": 32,
+      "n_valid_sequences": 8
+    },
+    "spiral_lowdata": {
+      "nx": 2,
+      "ny": 2,
+      "nz": 2,
+      "nu": 2,
+      "family": "spiral",
+      "n_train_sequences": 32,
+      "n_valid_sequences": 8
+    }
+  },
+  "context_length": 64,
+  "forecast_steps": 16,
+  "train_sequence_length": 128,
+  "n_query_windows": 256,
+  "pools": {
+    "public": 4,
+    "test": 10
+  }
+}
