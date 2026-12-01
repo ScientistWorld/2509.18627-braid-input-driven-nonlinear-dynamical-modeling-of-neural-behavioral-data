@@ -2,8 +2,8 @@
 # Hardening check job (1 GPU), resumable. The reference is BRAID with the
 # paper code's retry initialization (5 attempts per system). Trains it alone,
 # then the baselines (same procedure), two disjoint replicate groups of the
-# reference (seed noise), a 15-attempt variant and a longer-horizon-loss
-# variant (better candidates), a weaker variant, and re-scores the brute force,
+# reference (seed noise), a 15-attempt variant, a longer-horizon-loss variant
+# and a joint behavior+neural stage-1 loss variant (better candidates), a weaker variant, and re-scores the brute force,
 # the structure-matched probe and the artifact shortcuts through the unchanged
 # evaluators. Runs in the gym container, no internet.
 
@@ -53,6 +53,13 @@ PY
   touch "$L/.smoke_rtr_done"
 fi
 
+if [ ! -f "$L/.smoke_joint_done" ]; then
+  python redteam/hardening/joint.py --variant braid --pools public --epochs 3 --patience 2 \
+    --seeds 0,1 --init-attempts 2 --out-root tmp/smoke_joint --name braid_joint --log-every 0
+  ls tmp/smoke_joint/braid_joint/spiral_lowdata/_meta.json
+  touch "$L/.smoke_joint_done"
+fi
+
 # 2. Reference, alone on the machine (scripts/method.sh = BRAID, paper budget, RTR5).
 if ! trained "$R/braid"; then
   bash scripts/method.sh > "$L/method.log" 2>&1 || { tail -30 "$L/method.log"; exit 1; }
@@ -73,13 +80,15 @@ trained "$H/braid_horizons_1_2_4_8_16" || launch braid_h16 $TRAIN --variant brai
   --horizons 1,2,4,8,16 --name braid_horizons_1_2_4_8_16 --out-root "$H"
 trained "$H/braid_fewer_epochs" || launch braid_fewer $TRAIN --variant braid $RTR5 --epochs-1a 8 \
   --name braid_fewer_epochs --out-root "$H"
+trained "$H/braid_joint_neural_loss" || launch braid_joint python redteam/hardening/joint.py --epochs 2500 \
+  --patience 200 --variant braid $RTR5 --name braid_joint_neural_loss --out-root "$H"
 wait || true
 for d in "$R/dpad" "$R/linear_braid" "$R/braid_no_fw" "$H/braid_rtr5_seed5" "$H/braid_rtr5_seed10" \
-         "$H/braid_horizons_1_2_4_8_16" "$H/braid_fewer_epochs"; do
+         "$H/braid_horizons_1_2_4_8_16" "$H/braid_fewer_epochs" "$H/braid_joint_neural_loss"; do
   trained "$d" && echo "[run] ok $d" || echo "[run] MISSING $d"
 done
 grep -h "\[train\]\|Error\|error" "$L"/rtr_replicates.log "$L"/dpad.log "$L"/linear_braid.log \
-  "$L"/braid_no_fw.log "$L"/braid_h16.log "$L"/braid_fewer.log 2>/dev/null || true
+  "$L"/braid_no_fw.log "$L"/braid_h16.log "$L"/braid_fewer.log "$L"/braid_joint.log 2>/dev/null || true
 echo "[run] parallel phase done $(date)"
 
 # 4. Official scores (reference + baselines) through the gym scripts.

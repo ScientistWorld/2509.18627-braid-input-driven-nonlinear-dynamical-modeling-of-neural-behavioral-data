@@ -354,6 +354,9 @@
         }
       },
       "results": {
+        "braid": {
+          "type": "proposed"
+        },
         "_paper_braid_full_data": {
           "type": "proposed",
           "behavior_cc_h1": 0.8696,
@@ -462,6 +465,9 @@
         }
       },
       "results": {
+        "braid": {
+          "type": "proposed"
+        },
         "_paper_braid_full_data": {
           "type": "proposed",
           "log10_eigen_error": -1.3963
