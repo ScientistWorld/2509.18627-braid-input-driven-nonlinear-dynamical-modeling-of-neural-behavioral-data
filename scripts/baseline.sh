@@ -1,6 +1,6 @@
 #!/bin/bash
 # Run the paper's baselines / ablations with the same training procedure as
-# the method (scripts/method.sh):
+# the method (scripts/method.sh), including 5 initialization attempts per system:
 #   dpad          no measured input anywhere (DPAD extended with the m-step loss)
 #   linear_braid  BRAID with every map linear
 #   braid_no_fw   BRAID without the separate generative RNN: multi-step
@@ -22,7 +22,7 @@ case "$which" in
 esac
 
 for v in $list; do
-  python -m method.train --variant "$v" --name "$v" --seeds 0 \
+  python -m method.train --variant "$v" --name "$v" --seeds 0,1,2,3,4 --init-attempts 5 \
     --out-root checkpoints/braid_synthetic --epochs 2500 --patience 200
 done
 

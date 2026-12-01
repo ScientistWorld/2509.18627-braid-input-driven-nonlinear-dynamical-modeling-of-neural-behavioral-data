@@ -3,13 +3,14 @@
 proxy = sum_exp weight * sum_metric |coefficient| * improvement over the
 reference (method ``braid`` in scoring/scores_test.json), with improvement in
 the metric's better direction. ``/seed-sd`` divides each metric's improvement
-by the reference's standard deviation across seeds 0, 1, 2 (floored at 0.01),
-a stand-in for the unknown spread across ranked attempts (seeds 0-4 when present).
+by the standard deviation across the reference and its replicate groups
+(braid_rtr5_seed*, other initialization seeds; floored at 0.01), a stand-in for
+the unknown spread across ranked attempts.
 
 Also checks that the forecast-implied eigenvalue error equals the paper's
 eig(A_fw) error for the reference, per system.
 
-Usage: python redteam/hardening/summarize.py <hardening_scores_test.json> <hardening_scores_train.json> <out_dir>
+Usage: python redteam/hardening/summarize.py <hardening_scores_test.json> <hardening_scores_train.json> <out_dir> [<single_init_scores_test.json>]
 """
 
 from __future__ import annotations
@@ -104,7 +105,11 @@ def main():
     off_train = results(load(WS / "scoring" / "scores_train.json"))
     ht, htr = results(hard_test), results(hard_train)
     ref = off_test["braid"]
-    seeds = [off_test["braid"]] + [ht[f"braid_seed{k}"] for k in range(1, 10) if f"braid_seed{k}" in ht]
+    # seed noise of the reference = its disjoint replicate groups (other initialization seeds)
+    seeds = [off_test["braid"]] + [v for k, v in sorted(ht.items()) if k.startswith("braid_rtr5_seed")]
+    if len(sys.argv) > 4 and Path(sys.argv[4]).is_file():
+        si = results(load(sys.argv[4]))
+        ht.update({f"{k} [single-init, before]": v for k, v in si.items()})
     sd = {exp: {m: (statistics.stdev([s[exp][m] for s in seeds]) if len(seeds) > 1 else 0.0)
                 for m in spec["experiments"][exp]["metrics"]} for exp in spec["experiments"]}
 

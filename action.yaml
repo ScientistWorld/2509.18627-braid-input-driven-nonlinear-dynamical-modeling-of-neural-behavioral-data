@@ -3,4 +3,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Resume hardening check after worker-node loss (reference + benchmark already done): baselines, braid seeds 1-4, braid_no_fw seeds 1-2, fewer-epochs, brute force, LGSSM-EM probe, restarts, shortcuts through the hidden test; summary + validate."
+notes: "Hardening check 2: reference = BRAID with the paper code's retry initialization (5 attempts, val-selected) alone; baselines with the same procedure; 2 disjoint replicate groups (seed noise); 15-attempt and horizons-1,2,4,8,16 better candidates; fewer-epochs weaker; rescore brute force, LGSSM probe and shortcuts through the hidden test."
