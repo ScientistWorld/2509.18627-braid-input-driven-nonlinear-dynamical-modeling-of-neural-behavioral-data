@@ -1,5 +1,17 @@
 # Progress
 
+## Hardening iteration (current state)
+
+The gym was rebuilt around a hidden-test benchmark (see `HARDENING.md`). On the hidden test (mean of 10 systems per experiment), the reference BRAID (paper budget, the paper code's 5-attempt retry initialization) scores:
+
+- trig: behavior CC h1 0.798, neural CC h1 0.881, log10 eigen error -2.38;
+- spiral: behavior CC h1 0.707, neural CC h1 0.879, log10 eigen error -2.16;
+- trig low-data: 0.794 / 0.860 / -1.73;
+- spiral low-data: 0.785 / 0.885 / -1.45.
+
+BRAID beats DPAD, linear BRAID and BRAID without the generative RNN in every experiment. The sections below describe earlier iterations and are kept for history.
+
+
 ## What Works
 
 Implemented a scaled synthetic BRAID reproduction for the paper's trigonometric behavior and spiral behavior-manifold simulations. The code includes appendix-style synthetic data generation, BRAID predictor and generative recurrent models, multi-step forecasting losses, staged behavior-first then neural-readout training, a no-input DPAD-style baseline, and artifact-based evaluation. The method code also includes the paper's second residual BRAID section for higher-dimensional models; the official scored reproduction remains the validated synthetic scope below.

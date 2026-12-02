@@ -6,7 +6,7 @@ These rules keep improvements methodological. Resource scaling, extra data or ac
 
 - Fit each system's model only on that system's published `train_*` and `valid_*` arrays in `data/benchmark/<dataset>/<system>.npz`. Do not pool training data across systems or datasets. In particular, do not use the paper-scale datasets to help the `*_lowdata` ones.
 - The `query_*` arrays are inference inputs only. Each window's forecast may use that window's own neural context and measured inputs. Do not fit or adapt any model on the query windows collectively.
-- Do not generate or add data. Do not read anything under `eval/test/` (hidden answers and the generator). Do not use the public systems' `answer_*` or `true_eigenvalues` arrays to fit the models that forecast them. Use them only to evaluate.
+- Do not generate or add data. Do not hand-code the generator's specific functional forms (the behavior-nonlinearity families, the noise model) into the model; learn the maps from data. Do not read anything under `eval/test/` (hidden answers and the generator). Do not use the public systems' `answer_*` or `true_eigenvalues` arrays to fit the models that forecast them. Use them only to evaluate.
 
 ## Inference
 

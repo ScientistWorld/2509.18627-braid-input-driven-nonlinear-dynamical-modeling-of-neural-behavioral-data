@@ -1,6 +1,6 @@
 # Experiment Overview
 
-Each heading matches one experiment key in `scoring/scores_test.json` (hidden test systems) and `scoring/scores_train.json` (public systems). Every experiment is the mean over its random systems. Each system is a separate problem, fitted on its own training data. All experiments report the same metrics: behavior and neural forecast correlation and R² at steps 1, 4, 8 and 16, and `log10_eigen_error`.
+Each heading matches one experiment key in `scoring/scores_test.json` (hidden test systems) and `scoring/scores_train.json` (public systems). Every experiment is the mean over its random systems. Each system is a separate problem, fitted on its own training data. All experiments report the same metrics: behavior and neural forecast correlation and R² at steps 1, 4, 8 and 16, and `log10_eigen_error`. A well-fitted model's forecast correlations approach the limit set by the systems' noise. So the experiments mainly separate methods by how precisely their forecasts follow the true intrinsic dynamics, with forecasting accuracy as the property that must not be lost.
 
 ## synthetic_trig_behavior
 
@@ -12,7 +12,7 @@ Two-dimensional input-driven systems (oscillatory or real-mode) whose behavior l
 
 ## synthetic_trig_behavior_lowdata
 
-Same kind of systems and metrics as `synthetic_trig_behavior`, on other random systems, with 8x less training data per system (32 training and 8 validation sequences). It measures how much of the forecasting accuracy and intrinsic-dynamics recovery a method keeps when data are scarce, as they are in neural recordings. The reference sits clearly below the true-model ceiling here.
+Same kind of systems and metrics as `synthetic_trig_behavior`, on other random systems, with 8x less training data per system (32 training and 8 validation sequences). It measures how much of the forecasting accuracy and intrinsic-dynamics recovery a method keeps when data are scarce, as they are in neural recordings.
 
 ## synthetic_spiral_intrinsic_lowdata
 

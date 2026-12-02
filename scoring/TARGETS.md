@@ -20,9 +20,11 @@ Tests whether better forecasts come from input-aware dynamics that match the sys
 
 A method must forecast at all. Missing, malformed or non-finite outputs, or a mean 1-step behavior or neural CC below 0.25, score the whole experiment at the worst value of every metric. Good intrinsic dynamics cannot compensate for absent forecasts.
 
-## Headroom: data-limited regime
+## Headroom
 
-The `*_lowdata` experiments use 8x less training data per system. They measure how a method's forecasting and intrinsic-dynamics recovery hold up when data are scarce, where the reference is furthest from the true-model ceiling.
+The reference's forecast correlations sit within about 0.003 of the true-model ceiling, except data-limited spiral behavior (0.785 against 0.808). The forecasting metrics therefore mainly act as constraints: an improvement elsewhere must not cost forecasting accuracy. The room above the reference is in `log10_eigen_error`. The reference scores -2.38, -2.16, -1.73 and -1.45 (trig, spiral, trig low-data, spiral low-data) against a ceiling of -3, and the gap is largest in the data-limited regime.
+
+The `*_lowdata` experiments use 8x less training data per system. They measure how forecasting and intrinsic-dynamics recovery hold up when data are scarce.
 
 ## Comparisons recorded for the reference
 
@@ -35,4 +37,4 @@ The reference (`braid`) is scored next to three baselines in every experiment:
 The paper's claims in its direction:
 
 - the reference beats `dpad` and `linear_braid` on behavior forecasting in the trigonometric experiment;
-- the reference beats `dpad` and `braid_no_fw` on `log10_eigen_error` in the spiral experiment.
+- the reference beats `dpad` and `braid_no_fw` on `log10_eigen_error` in the spiral experiment (it does so in all four experiments).

@@ -1,6 +1,4 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Hardening check 3: train the honest better candidate (BRAID with a joint behavior+neural stage-1 loss, RTR5) and rescore everything (reference, baselines, variants, brute force, LGSSM probe, shortcuts) through the hidden test; summary + validate."
+notes: "Hardened gym: hidden secret-keyed test systems, forecast-only scoring with failure->worst, forecast-implied eigen metric; reference restored to the paper code's 5-attempt retry init (paper direction holds, honest better variant +0.54 z4.4, brute force -0.57, major shortcuts closed); see HARDENING.md."

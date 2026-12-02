@@ -6,7 +6,8 @@
 #
 # This benchmark needs no external assets. Its data are agent-authored
 # synthetic time series small enough for git: they are tracked under
-# data/benchmark/ (about 25 MB) and arrive with the repository clone. Nothing
+# data/benchmark/ (about 31 MB; the hidden answers, about 10 MB, are under
+# eval/test/answers/) and arrive with the repository clone. Nothing
 # is fetched from shared/ or from the internet.
 
 set -e

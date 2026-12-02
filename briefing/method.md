@@ -23,10 +23,11 @@ Settings follow Table A.2 and the "BRAID Nonlin C_z" configuration of Table 2:
 - The state dimension equals the ground truth.
 - Adam, learning rate 1e-3, batch 32, sequences of 128 steps.
 - Up to 2500 epochs per stage, with early stopping on the validation sequences (patience 200).
+- Retry initialization, as provided by the paper's code (`init_attempts`, method-code tag `RTR<n>`): every system is fitted from 5 random initializations, and the attempt with the smallest stage-1a validation loss (the early-stopping measure) is kept. With a single initialization, about 40% of fits stall with an untrained `A_fw` and fall short of the paper's near-ideal Table 2 fits.
 
 One model is trained per system. `method/train.py` stores the models of all systems of a dataset as batched parameter tensors. Each model has its own data, initialization, batch order, gradient clipping and early stopping, so this is the same computation as training them one by one.
 
-Baselines (`scripts/baseline.sh`), trained the same way:
+Baselines (`scripts/baseline.sh`), trained the same way (including the 5 initialization attempts):
 
 - `dpad`: no measured input anywhere (DPAD extended with the m-step loss);
 - `linear_braid`: every map linear;

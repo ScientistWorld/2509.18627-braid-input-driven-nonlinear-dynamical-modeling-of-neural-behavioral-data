@@ -1,5 +1,5 @@
 {
-  "_note": "Scores are means over the hidden test systems of each experiment (10 random systems per experiment, as in the paper's 10 random parameter sets). The setup is the paper's Appendix A.4 simulations with our own random-parameter distribution and noise levels, so paper numbers are only roughly on the same scale; paper values that cannot be compared on this scale are kept under keys starting with '_'. The two *_lowdata experiments are not in the paper: they use 8x less training data per system to measure where the method falls short; their '_paper_braid_full_data' entries repeat the paper's full-data BRAID values for orientation only and are not targets. The ranked reference is method 'braid' in scoring/scores_test.json.",
+  "_note": "Scores are means over the hidden test systems of each experiment (10 random systems per experiment, as in the paper's 10 random parameter sets). The setup is the paper's Appendix A.4 simulations with our own random-parameter distribution and noise levels, so paper numbers are only roughly on the same scale; paper values that cannot be compared on this scale are kept under keys starting with '_'. The two *_lowdata experiments are not in the paper: they use 8x less training data per system to measure where the method falls short; their 'braid' entries are this gym's own reproduced hidden-test values (no paper number exists) and their '_paper_braid_full_data' entries repeat the paper's full-data BRAID values for orientation only. The ranked reference is method 'braid' in scoring/scores_test.json: BRAID (nonlinear C_z) at the paper's training budget with the paper code's retry initialization (5 attempts per system, the attempt with the smallest stage-1a validation loss is kept).",
   "experiments": {
     "synthetic_trig_behavior": {
       "description": "Paper Appendix A.4.2 trigonometric behavior simulation (n_x=n_y=n_z=n_u=1), paper-scale data (256 training + 32 validation sequences of 128 steps per system): 1-step neural/behavior prediction (Table 2), forecasting up to 16 steps (Fig. 2h) and intrinsic-eigenvalue recovery (Fig. 2g). Mean over 10 hidden random systems.",
@@ -355,7 +355,8 @@
       },
       "results": {
         "braid": {
-          "type": "proposed"
+          "type": "proposed",
+          "behavior_cc_h1": 0.7937
         },
         "_paper_braid_full_data": {
           "type": "proposed",
@@ -466,7 +467,8 @@
       },
       "results": {
         "braid": {
-          "type": "proposed"
+          "type": "proposed",
+          "log10_eigen_error": -1.4482
         },
         "_paper_braid_full_data": {
           "type": "proposed",

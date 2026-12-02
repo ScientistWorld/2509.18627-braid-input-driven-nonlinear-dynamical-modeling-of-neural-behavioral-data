@@ -1,20 +1,9 @@
 # Train/Test Evaluation Design Notes
 
-## Checks Completed
+Current design (hardening iteration; details and evidence in `HARDENING.md`):
 
-- Confirmed `scripts/evaluate_train.sh` invokes `eval/train/evaluate.py` and writes `scoring/scores_train.json`.
-- Confirmed `scripts/evaluate_test.sh` invokes `eval/test/evaluate.py` and writes `scoring/scores_test.json`.
-- Confirmed train/test evaluators read saved prediction artifacts and do not import from `method/`.
-- Confirmed `eval/train/` and `eval/test/` do not cross-import each other.
-- Confirmed no `scoring/scores_train.json` or `scoring/scores_test.json` stub is present in the final workspace.
-- Added descriptions to every metric in `scoring/reference.json`.
-
-## Design Summary
-
-The train/test gym slices split saved prediction rows deterministically with the same seed. This keeps the method interface identical across visible and held-out evaluation while making row-level overfitting visible as a train/test gap. The primary scientific quantities remain behavior/neural forecasting and intrinsic-transition recovery, not agreement with the paper's numbers.
-
-## Runtime Concerns For Runner Iteration
-
-- The eigenvalue error is a global artifact-level metric, so the train/test evaluators adjust it with a bounded forecast-MSE slice stress term. This is useful for anti-shortcut scoring but should be inspected after the first runner pass to ensure the adjustment is neither saturated nor too small to detect overfit.
-- The official `scores.json` excludes compact diagnostic artifacts that were generated but did not match the paper's reported scale. Runner iterations should avoid reintroducing them as official scores unless they are rerun at a scale that supports the claim.
-- The train/test scripts default to `checkpoints/braid_synthetic`; a future method must either write compatible `.npz` artifacts there or pass its artifact directory explicitly.
+- `data/benchmark/` (tracked) holds, per dataset, 4 public systems (with answers and true eigenvalues, scored by `scripts/evaluate_train.sh`) and 10 test systems (inputs only). The answers of the test systems live only in `eval/test/answers/`, written once by `eval/test/build_benchmark.py` from the secret-keyed generator `eval/test/simulator.py`.
+- Methods write `checkpoints/braid_synthetic/<method>/<dataset>/<system>.npz` with `y_pred`, `z_pred`; both evaluators read only these arrays and score every method directory on disk, with the same metrics on the public (train) and test systems.
+- `log10_eigen_error` is computed from the method's own neural forecast trajectories (least-squares implied transition), clipped to [-3, 1] per system.
+- Missing/malformed/non-finite outputs or a mean 1-step CC below 0.25 give the worst value of every metric of that experiment; `evaluate_test.sh` deletes any previous score file first.
+- `eval/train/` and `eval/test/` share no code; neither imports `method/`.
