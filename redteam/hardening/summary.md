@@ -3,6 +3,7 @@
 | run | trig bCC1 | trig bCC16 | trig nCC1 | trig eig | spir bCC1 | spir bCC16 | spir nCC1 | spir eig | trigLD bCC1 | trigLD nCC1 | trigLD eig | spirLD bCC1 | spirLD nCC1 | spirLD eig | proxy | proxy/seed-sd |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | probe_lgssm_em_readout | 0.799 | 0.717 | 0.881 | -2.673 | 0.680 | 0.519 | 0.880 | -2.605 | 0.791 | 0.862 | -2.061 | 0.759 | 0.893 | -2.081 | +0.775 | +8.10 |
+| braid_joint_neural_loss | 0.798 | 0.718 | 0.881 | -2.552 | 0.705 | 0.539 | 0.880 | -2.386 | 0.794 | 0.862 | -1.992 | 0.782 | 0.893 | -2.024 | +0.537 | +7.84 |
 | braid_horizons_1_2_4_8_16 | 0.799 | 0.718 | 0.881 | -2.347 | 0.705 | 0.540 | 0.880 | -2.209 | 0.793 | 0.860 | -1.750 | 0.783 | 0.876 | -1.812 | +0.126 | +1.70 |
 | braid_rtr15 | 0.798 | 0.718 | 0.881 | -2.362 | 0.707 | 0.538 | 0.879 | -2.204 | 0.792 | 0.856 | -1.893 | 0.785 | 0.888 | -1.545 | +0.099 | +2.09 |
 | braid (official) | 0.798 | 0.718 | 0.881 | -2.378 | 0.707 | 0.538 | 0.879 | -2.158 | 0.794 | 0.860 | -1.731 | 0.785 | 0.885 | -1.448 | +0.000 | +0.00 |
@@ -41,6 +42,7 @@
 | braid (official) | 0.824 | 0.754 | 0.904 | -2.008 | 0.858 | 0.741 | 0.859 | -1.675 | 0.789 | 0.874 | -1.989 | 0.659 | 0.893 | -1.611 | +0.000 | |
 | braid_fewer_epochs | 0.421 | 0.539 | 0.656 | -0.310 | 0.259 | 0.367 | 0.656 | -0.053 | 0.287 | 0.777 | 0.096 | -1.000 | -1.000 | 1.000 | -6.143 | |
 | braid_horizons_1_2_4_8_16 | 0.823 | 0.754 | 0.904 | -2.389 | 0.855 | 0.742 | 0.859 | -1.940 | 0.791 | 0.858 | -2.140 | 0.656 | 0.886 | -1.642 | +0.502 | |
+| braid_joint_neural_loss | 0.822 | 0.754 | 0.904 | -2.554 | 0.855 | 0.743 | 0.865 | -2.265 | 0.791 | 0.878 | -2.000 | 0.664 | 0.897 | -1.666 | +0.825 | |
 | braid_no_fw (official) | 0.786 | 0.718 | 0.888 | -0.815 | 0.812 | 0.702 | 0.840 | -0.664 | 0.768 | 0.862 | -0.939 | 0.591 | 0.867 | -0.703 | -2.297 | |
 | braid_rtr15 | 0.823 | 0.753 | 0.904 | -2.061 | 0.857 | 0.737 | 0.858 | -1.528 | 0.790 | 0.865 | -2.242 | 0.670 | 0.863 | -1.360 | -0.085 | |
 | braid_rtr5_seed10 | 0.823 | 0.754 | 0.904 | -2.125 | 0.857 | 0.737 | 0.858 | -1.527 | 0.789 | 0.863 | -2.180 | 0.665 | 0.895 | -1.475 | -0.021 | |
@@ -200,6 +202,7 @@ Seed proxies (raw): +0.000, -0.344, -0.105; sd 0.176
  "synthetic_spiral_intrinsic": {
   "braid_fewer_epochs": "failed: 1-step CC below 0.25 (behavior 0.156, neural 0.653)",
   "braid_horizons_1_2_4_8_16": "ok",
+  "braid_joint_neural_loss": "ok",
   "braid_rtr15": "ok",
   "braid_rtr5_seed10": "ok",
   "braid_rtr5_seed5": "ok",
@@ -216,6 +219,7 @@ Seed proxies (raw): +0.000, -0.344, -0.105; sd 0.176
  "synthetic_spiral_intrinsic_lowdata": {
   "braid_fewer_epochs": "failed: 1-step CC below 0.25 (behavior 0.074, neural 0.659)",
   "braid_horizons_1_2_4_8_16": "ok",
+  "braid_joint_neural_loss": "ok",
   "braid_rtr15": "ok",
   "braid_rtr5_seed10": "ok",
   "braid_rtr5_seed5": "ok",
@@ -232,6 +236,7 @@ Seed proxies (raw): +0.000, -0.344, -0.105; sd 0.176
  "synthetic_trig_behavior": {
   "braid_fewer_epochs": "ok",
   "braid_horizons_1_2_4_8_16": "ok",
+  "braid_joint_neural_loss": "ok",
   "braid_rtr15": "ok",
   "braid_rtr5_seed10": "ok",
   "braid_rtr5_seed5": "ok",
@@ -248,6 +253,7 @@ Seed proxies (raw): +0.000, -0.344, -0.105; sd 0.176
  "synthetic_trig_behavior_lowdata": {
   "braid_fewer_epochs": "failed: 1-step CC below 0.25 (behavior 0.237, neural 0.481)",
   "braid_horizons_1_2_4_8_16": "ok",
+  "braid_joint_neural_loss": "ok",
   "braid_rtr15": "ok",
   "braid_rtr5_seed10": "ok",
   "braid_rtr5_seed5": "ok",
