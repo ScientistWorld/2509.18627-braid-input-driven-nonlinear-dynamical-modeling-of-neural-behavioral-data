@@ -50,9 +50,3 @@
 
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.
-
-### [2026-12-02] - core_claim_plus (hardening)
-
-- Hidden test: 10 secret-keyed random systems per experiment (answers only in `eval/test/`), forecast-only interface, failure → worst values, forecast-implied eigenvalue error (equals the paper's eig(A_fw) error for BRAID).
-- Reference restored to the paper code's retry initialization (5 attempts) at the paper's training budget: it reaches the true-model ceiling on forecasting CC; BRAID beats the no-generative-RNN ablation (Table A.3 direction), DPAD and linear BRAID on every experiment.
-- Added two data-limited experiments; an honest better variant beats the reference by +0.54 (z 4.4). See `HARDENING.md`.
